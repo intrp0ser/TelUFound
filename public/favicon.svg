@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TelUFound">
+    <rect width="64" height="64" rx="14" fill="#dc1023"/>
+    <path d="M16 10h24l10 10v34H16z" fill="#ffffff"/>
+    <circle cx="24" cy="22" r="4" fill="#dc1023"/>
+    <path d="M28 36h17M36.5 36v17" stroke="#dc1023" stroke-width="4.4" stroke-linecap="round"/>
+</svg>

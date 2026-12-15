@@ -1,0 +1,331 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('/fonts/instrument-sans-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Newsreader';
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url('/fonts/newsreader-latin-var.woff2') format('woff2');
+}
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --color-paper: #f7f4ee;
+    --color-surface: #fdfbf7;
+    --color-raised: #efe9df;
+    --color-ink: #1f1b16;
+    --color-muted: #5e554a;
+    --color-faint: #6f665a;
+    --color-line: #e4ded3;
+
+    --color-brand-50: #fff1f2;
+    --color-brand-100: #ffe0e3;
+    --color-brand-200: #ffc3c9;
+    --color-brand-300: #ff98a2;
+    --color-brand-400: #fb5b6b;
+    --color-brand-500: #ed1b28;
+    --color-brand-600: #dc1023;
+    --color-brand-700: #c20e21;
+    --color-brand-800: #a10b1b;
+    --color-brand-900: #810916;
+    --color-brand-950: #46040b;
+
+    --color-accent: #c20e21;
+    --color-accent-strong: #a10b1b;
+    --color-accent-soft: #ff98a2;
+    --color-accent-solid: #dc1023;
+    --color-accent-solid-hover: #c20e21;
+    --color-accent-solid-active: #a10b1b;
+
+    --color-moss-50: #f2f7f1;
+    --color-moss-100: #e0eddd;
+    --color-moss-200: #c4dcbf;
+    --color-moss-700: #3f6b3a;
+    --color-moss-800: #34572f;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        color-scheme: light;
+    }
+
+    .dark {
+        color-scheme: dark;
+
+        --color-paper: #161513;
+        --color-surface: #1c1a18;
+        --color-raised: #262421;
+        --color-ink: #efe9de;
+        --color-muted: #aaa398;
+        --color-faint: #908a7f;
+        --color-line: #302c27;
+
+        --color-brand-50: #2a1215;
+        --color-brand-100: #3d171c;
+        --color-brand-200: #5c2027;
+
+        --color-accent: #ff9aa1;
+        --color-accent-strong: #ffc2c7;
+        --color-accent-soft: #80303a;
+
+        --color-moss-50: #18251a;
+        --color-moss-100: #203122;
+        --color-moss-200: #2c4530;
+        --color-moss-700: #8bd49a;
+        --color-moss-800: #b9e6c2;
+
+        --color-amber-50: #2a2112;
+        --color-amber-200: #4a3922;
+        --color-amber-500: #e0a63a;
+        --color-amber-900: #f2d8a0;
+
+        --color-stone-100: #262421;
+        --color-stone-400: #6f685e;
+        --color-stone-700: #c9c1b4;
+        --color-stone-800: #e4ddd1;
+    }
+
+    body {
+        @apply bg-paper font-sans text-ink antialiased;
+    }
+
+    h1,
+    h2 {
+        @apply font-display font-normal text-ink;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+
+    h3,
+    h4 {
+        @apply font-sans font-medium text-ink;
+        letter-spacing: 0;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    ::selection {
+        background: var(--color-brand-100);
+        color: var(--color-ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-600);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+}
+
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+    }
+
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-paper;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost,
+    .btn-danger {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors;
+    }
+
+    .btn-primary {
+        @apply bg-accent-solid text-white hover:bg-accent-solid-hover active:bg-accent-solid-active;
+    }
+
+    .btn-secondary {
+        @apply border border-line bg-surface text-ink hover:border-ink/20 hover:bg-raised;
+    }
+
+    .btn-ghost {
+        @apply text-accent hover:bg-raised hover:text-accent-strong;
+    }
+
+    .btn-danger {
+        @apply bg-accent-solid-active text-white hover:bg-brand-950;
+    }
+
+    .btn-block {
+        @apply w-full;
+    }
+
+    .field,
+    .field-lg {
+        @apply block w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-faint focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100;
+        transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .field-lg {
+        @apply min-h-11 text-base;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .hint {
+        @apply mt-1.5 text-xs leading-relaxed text-faint;
+    }
+
+    .error {
+        @apply mt-1.5 text-xs font-medium text-accent;
+    }
+
+    .card {
+        @apply rounded-xl border border-line bg-surface;
+    }
+
+    .card-pad {
+        @apply p-5 sm:p-6;
+    }
+
+    .panel {
+        @apply rounded-2xl border border-line bg-surface;
+    }
+
+    .eyebrow {
+        @apply text-xs font-medium text-faint;
+    }
+
+    .pin-dot {
+        @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600;
+    }
+
+    .badge,
+    .badge-lost,
+    .badge-found,
+    .badge-active,
+    .badge-pending,
+    .badge-completed,
+    .badge-closed {
+        @apply inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium;
+    }
+
+    .badge-lost {
+        @apply border-brand-200 bg-brand-50 text-accent-strong;
+    }
+
+    .badge-found {
+        @apply border-line bg-raised text-muted;
+    }
+
+    .badge-active {
+        @apply border-moss-200 bg-moss-50 text-moss-800;
+    }
+
+    .badge-pending {
+        @apply border-amber-200 bg-amber-50 text-amber-900;
+    }
+
+    .badge-completed {
+        @apply border-brand-200 bg-brand-50 text-accent-strong;
+    }
+
+    .badge-closed {
+        @apply border-line bg-raised text-faint;
+    }
+
+    .link {
+        @apply font-medium text-accent underline decoration-accent-soft underline-offset-4 hover:decoration-accent;
+    }
+
+    .nav-link {
+        @apply inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink;
+    }
+
+    .nav-link-active {
+        @apply bg-raised text-ink;
+    }
+
+    .admin-link {
+        @apply inline-flex min-h-9 items-center rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-raised hover:text-ink;
+    }
+
+    .admin-link-active {
+        @apply bg-raised text-ink;
+    }
+
+    .prose-telufound {
+        @apply text-sm leading-relaxed text-ink;
+    }
+
+    .prose-telufound p {
+        @apply mb-3;
+    }
+
+    .prose-telufound ul {
+        @apply mb-3 list-disc space-y-1 pl-5;
+    }
+
+    .prose-telufound a {
+        @apply font-medium text-accent underline decoration-accent-soft underline-offset-4 hover:decoration-accent;
+    }
+
+    .prose-telufound h2 {
+        @apply mb-2 mt-8 text-2xl;
+    }
+
+    .prose-telufound h3 {
+        @apply mb-2 mt-6 text-xl;
+    }
+
+    .rich-text {
+        @apply whitespace-pre-line text-sm leading-relaxed text-ink;
+    }
+
+    .divide-line > :not([hidden]) ~ :not([hidden]) {
+        border-color: var(--color-line);
+    }
+
+    .dashed-empty {
+        @apply rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center;
+    }
+
+    .redaction-canvas {
+        touch-action: none;
+        cursor: crosshair;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
