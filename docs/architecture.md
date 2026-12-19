@@ -49,11 +49,10 @@ sequenceDiagram
     U->>R: POST laporan + 1–3 foto + redactions
     R->>FR: validasi field, MIME, ukuran, wajib sensor KTM
     FR->>C: data tervalidasi
-    C->>D: simpan Item (transaksi)
     C->>P: process(foto, kotak sensor)
     P->>S: simpan publik (pixelation + watermark)
     P->>S: simpan thumbnail 320 px
-    C->>D: simpan ItemImage + metadata
+    C->>D: ReportWriter menyimpan Item dan ItemImage dalam satu transaksi
     C->>Q: dispatch ProcessItemImages setelah commit
     C-->>U: redirect ke detail laporan
 ```
@@ -70,26 +69,26 @@ sequenceDiagram
     participant M as ImageMatcher
     participant N as Notification
 
-    Q->>P: handle(itemImageId)
+    Q->>P: proses ID foto dalam satu unggahan
     P->>P: baca foto publik
     P->>H: hash(binary)
     P->>C: extract(binary)
     P->>P: update ItemImage
     P->>F: dispatch(itemId)
-    F->>F: ambil kandidat lawan tipe (kategori, lokasi, ±45 hari, aktif)
+    F->>F: ambil kandidat lawan tipe (kategori sama, ±45 hari, pengguna berbeda dan aktif)
     F->>M: score(source, candidate)
     M-->>F: skor + sinyal
-    F->>F: simpan ItemMatch skor ≥ 0,54 (maks 5)
+    F->>F: saring skor ≥ 0,54 dan visual ≥ 0,85 bila berbeda lokasi
+    F->>F: simpan maksimal 5 pasangan per laporan
     F->>F: simpan match balik untuk pasangan yang sama
     F->>N: SimilarItemFound untuk kedua pemilik pada match baru
 ```
 
 ### 3.3 Kontak Langsung
 
-1. Setiap laporan menampilkan nama pembuat laporan beserta username Instagram/Line secara publik.
+1. Setiap laporan menampilkan nama pembuat laporan beserta username Instagram/Line kepada pengguna yang sudah masuk.
 2. Pencari atau pemilik barang membuka laporan yang cocok, lalu menghubungi kontak tersebut langsung untuk memastikan ciri barang dan mengatur pengambilan.
-3. Tidak ada pengajuan klaim, bukti kepemilikan, keputusan penemu, atau perubahan status otomatis.
-4. Status laporan hanya `aktif`, `selesai`, dan `ditutup`; pemilik atau admin dapat mengubahnya.
+3. Pemilik atau admin bisa mengubah status `aktif` menjadi `selesai` atau `ditutup`. Kedua status akhir menghapus kecocokan dua arah dan tidak dapat ditimpa.
 
 ## 4. Entity Relationship Diagram
 
@@ -106,7 +105,6 @@ erDiagram
         bigint id PK
         string name
         string email UK
-        string phone
         string instagram_username
         string line_id
         string password
@@ -188,8 +186,8 @@ Catatan: kolom enum disimpan sebagai string melalui PHP backed enum. Tabel `noti
 | Modul | Tanggung jawab |
 | --- | --- |
 | `AuthController` + `CampusEmail` | Registrasi/login, penolakan domain non-kampus, penanganan akun nonaktif, regenerasi session. |
-| `ItemController` + `ItemPolicy` | Daftar/filter, detail, pembuatan, edit, aksi selesai/tutup, penyajian kontak sosial publik. |
-| `ProfileController` | Memperbarui username Instagram/Line dan kontak cadangan pengguna. |
+| `ItemController` + `ItemPolicy` | Daftar/filter, detail, pembuatan, edit, aksi selesai/tutup, penyajian kontak sosial kepada pengguna terautentikasi. |
+| `ProfileController` | Memperbarui username Instagram/Line pengguna. |
 | `NotificationController` | Daftar notifikasi, tandai satu/semua dibaca, validasi kepemilikan notifikasi. |
 | `Admin\DashboardController` | Statistik laporan per kategori/lokasi, tingkat penyelesaian, efisiensi kompresi. |
 | `Admin\ItemModerationController` | Sembunyikan/publikasikan kembali, hapus laporan beserta seluruh media. |
@@ -229,8 +227,7 @@ Sistem tidak membuat salinan tanpa sensor. Foto asli dari perangkat hanya ada di
 - `$fillable` dibatasi pada kolom yang boleh diisi massal.
 - Password di-hash dengan cast `hashed`; session HttpOnly dan SameSite=Lax bawaan Laravel.
 - Hanya foto publik tersensor dan thumbnail yang disimpan; salinan tanpa sensor tidak dibuat.
-- Kontak Instagram/Line sengaja tampil publik di halaman laporan; email dan telepon tidak ditampilkan.
-- Tidak ada proses klaim atau verifikasi kepemilikan di aplikasi.
+- Kontak Instagram/Line sengaja tampil publik di halaman laporan; email tidak ditampilkan.
 - Error produksi: set `APP_DEBUG=false` dan `APP_ENV=production`.
 
 ## 9. Queue dan Background Job
@@ -249,7 +246,7 @@ Sistem tidak membuat salinan tanpa sensor. Foto asli dari perangkat hanya ada di
 - Kredensial admin awal.
 - Daftar lokasi kampus yang dipakai form dan pencocokan.
 - Batas media (`max_files`, `max_bytes`, `max_dimension`, `thumbnail_dimension`, `quality`, font watermark).
-- Bobot dan ambang pencocokan (`matching.weights`, `threshold`, `max_candidates`, `date_window_days`).
+- Bobot dan ambang pencocokan (`matching.weights`, `threshold`, `cross_location_min_visual`, `max_candidates`, `date_window_days`).
 
 ## 11. Alur Deployment Singkat
 

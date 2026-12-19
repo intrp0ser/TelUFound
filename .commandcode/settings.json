@@ -1,35 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "Shell(php artisan --version)",
-      "Shell(php -v)",
-      "Shell(grep -rn \"view(\\|return view\\|@extends\\|@include\\|<x-\" app/Http/Controllers resources/views | sed 's/:.*view(/: view(/' | head -80; echo \"---ENV---\"; ls -la .env database/*.sqlite 2>/dev/null; grep -E \"^(APP_|DB_)\" .env 2>/dev/null | head)",
-      "Shell(php artisan migrate:status 2>&1 | tail -20; echo \"---counts---\"; php artisan tinker --execute 'echo \"users=\".\\App\\Models\\User::count().\" items=\".\\App\\Models\\Item::count().\" images=\".\\App\\Models\\ItemImage::count();' 2>&1 | tail -5; echo \"---build---\"; ls -la public/build 2>/dev/null | head; echo \"---locales---\"; ls lang 2>/dev/null; php -m | grep -iE \"gd|sqlite|fileinfo\")",
-      "Shell(find tests -type f | sort; echo \"---\"; ls -la public/storage 2>/dev/null; echo \"---ENVEX---\"; cat .env.example; echo \"---PHPUNIT---\"; cat phpunit.xml)",
-      "Shell(php artisan route:list --except-vendor 2 >& 1)",
-      "Shell(grep:*)",
-      "Shell(test:*)",
-      "Shell(php -v 2 >& 1)",
-      "Shell(composer:*)",
-      "Shell(node -v 2 >& 1)",
-      "Shell(npm:*)",
-      "Shell(php artisan --version 2 >& 1)",
-      "Shell(php artisan list 2 >& 1)",
-      "Shell(php artisan test --compact 2 >& 1)",
-      "Shell(ls -la docs database/factories database/seeders resources/js resources/css 2>&1; echo '---TODO---'; grep -rn -i \"TODO\\|FIXME\\|placeholder\\|stub\" app resources routes database --include='*.php' --include='*.js' | head -30; echo '---git---'; git log --oneline -5 2>&1; git status --short | head -20)",
-      "Shell(node -v)",
-      "Shell(ls:*)",
-      "Shell(find app routes database resources/views tests -type f | sort | sed 's/^/ /' | head -200 && echo \"---COUNTS---\" && for d in app/Http/Controllers app/Services/Media app/Models app/Jobs database/migrations tests resources/views; do printf \"%-32s %s files\\n\" \"$d\" \"$(find $d -type f | wc -l)\"; done)",
-      "Shell(php artisan dev --help 2>&1 | head -30; echo '---'; ls -la database/*.sqlite 2>/dev/null; php artisan migrate:status --no-interaction 2>&1 | tail -15)",
-      "Shell(php -r '$en=json_decode(file_get_contents(\"lang/en.json\"),true); $files=new RecursiveIteratorIterator(new RecursiveDirectoryIterator(\"resources/views\")); $missing=[]; foreach($files as $f){ if($f->isFile() && str_ends_with($f->getFilename(),\".blade.php\")){ $s=file_get_contents($f->getPathname()); preg_match_all(\"/__\\(\\x27((?:[^\\x27\\\\\\\\]|\\\\\\\\.)*)\\x27/\",$s,$m); foreach($m[1] as $k){ if(!array_key_exists($k,$en)) $missing[$k]=true; } } } echo \"Missing EN keys: \".count($missing).\"\\n\"; foreach(array_slice(array_keys($missing),0,40) as $k) echo \"- $k\\n\";')",
-      "Shell(if:*)",
-      "Shell(then:*)",
-      "Shell(else:*)",
-      "Shell(fi:*)",
-      "Shell(git:*)",
-      "Shell(php -m)",
-      "Shell(php artisan migrate:status 2>&1 | tail -20; ls -la public/storage 2>&1; (ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null) | grep -E ':8000|:5173' || echo \"port 8000/5173 free\")",
-      "Shell(php artisan queue:work --sleep=1)"
+      "Shell(ls -la .env* 2>/dev/null; git status --short | head -20)"
     ],
     "deny": [],
     "defaultMode": "default"

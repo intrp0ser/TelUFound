@@ -3,7 +3,7 @@ Kamu adalah senior full-stack engineer (Laravel). Bangun aplikasi web lengkap da
 
 # KONTEKS
 Nama aplikasi: TelUFound.
-Aplikasi web Lost & Found untuk civitas Telkom University (mahasiswa, dosen, staf). Pengguna melaporkan barang hilang atau barang temuan, mencari barang, dan mengajukan klaim. Ini tugas besar mata kuliah Sistem Multimedia, jadi komponen pengolahan media (gambar) harus benar-benar diimplementasikan, bukan sekadar upload file. Aplikasi juga akan diajukan ke HKI (hak cipta program komputer), jadi kode harus orisinal, rapi, terdokumentasi, dan punya identitas visual sendiri.
+Aplikasi web Lost & Found untuk civitas Telkom University (mahasiswa, dosen, staf). Pengguna melaporkan barang hilang atau barang temuan, mencari barang, lalu menghubungi pelapor atau penemu langsung melalui kontak yang tertera. Ini tugas besar mata kuliah Sistem Multimedia, jadi komponen pengolahan media (gambar) harus benar-benar diimplementasikan, bukan sekadar upload file. Aplikasi juga akan diajukan ke HKI (hak cipta program komputer), jadi kode harus orisinal, rapi, terdokumentasi, dan punya identitas visual sendiri.
 
 # TECH STACK
 - Backend: Laravel versi stabil terbaru (PHP 8.2+), arsitektur MVC dengan lapisan Service untuk logika bisnis.
@@ -23,17 +23,16 @@ Aplikasi web Lost & Found untuk civitas Telkom University (mahasiswa, dosen, sta
    - Peran: user dan admin (kolom role + middleware). Seeder akun admin lewat env var.
 2. Laporan barang
    - Dua tipe laporan: HILANG dan TEMUAN.
-   - Field: judul, kategori (Dompet/Tas, Kartu Identitas, Elektronik, Kunci, Pakaian, Buku/Alat Tulis, Lainnya), deskripsi, warna utama, lokasi (pilihan gedung/area kampus + keterangan bebas), tanggal dan waktu kejadian, foto (1-3), serta untuk TEMUAN: info tempat barang disimpan sekarang dan pertanyaan verifikasi untuk calon pengklaim.
-   - Status (gunakan PHP backed enum): aktif, dalam_proses_klaim, selesai, ditutup.
+   - Field: judul, kategori (Dompet/Tas, Kartu Identitas, Elektronik, Kunci, Pakaian, Buku/Alat Tulis, Lainnya), deskripsi, warna utama, lokasi (pilihan gedung/area kampus + keterangan bebas), tanggal dan waktu kejadian, foto (1-3), serta untuk TEMUAN: info tempat barang disimpan sekarang.
+   - Status (gunakan PHP backed enum): aktif, selesai, ditutup.
    - Pemilik laporan bisa edit, tutup, atau menandai selesai (diatur lewat Policy).
 3. Pencarian dan daftar
    - Halaman daftar dengan pagination, pencarian kata kunci, filter kategori, lokasi, tipe, status, rentang tanggal, dan pengurutan (gunakan query scope Eloquent).
    - Halaman detail barang.
-4. Klaim
-   - Pengguna mengajukan klaim pada barang temuan dengan mengisi bukti kepemilikan (ciri yang tidak terlihat di foto, atau jawaban atas pertanyaan verifikasi).
-   - Penemu menerima atau menolak klaim. Admin bisa menengahi.
-   - Setelah klaim diterima, kontak (WhatsApp/email) kedua pihak baru dibuka. Kontak tidak ditampilkan publik sebelum itu.
-5. Notifikasi dalam aplikasi (ikon lonceng di navbar, tandai sudah dibaca): klaim baru, klaim diterima/ditolak, dan ada kandidat barang yang mirip.
+4. Kontak langsung
+   - Kontak Instagram/Line pelapor atau penemu tampil di halaman laporan untuk pengguna yang sudah masuk.
+   - Pengguna menghubungi kontak tersebut langsung untuk memastikan ciri barang dan mengatur pengambilan.
+5. Notifikasi dalam aplikasi (ikon lonceng di navbar, tandai sudah dibaca): ada kandidat barang yang mirip.
 6. Panel admin (route group dengan middleware admin): moderasi semua laporan (sembunyikan/hapus), kelola pengguna (nonaktifkan), tangani laporan penyalahgunaan, dan statistik sederhana (laporan per kategori, per lokasi, tingkat penyelesaian).
 
 # FITUR MULTIMEDIA (WAJIB, INI INTI PENILAIAN)
@@ -45,7 +44,7 @@ A. Pipeline gambar saat upload (ImageProcessor)
    - Simpan dengan nama acak (UUID). Catat ukuran sebelum dan sesudah kompresi, tampilkan di statistik admin.
 B. Sensor data sensitif (ImageRedactor)
    - Di form upload, sediakan editor berbasis canvas (JavaScript): pengguna menggambar kotak pada area sensitif (nama, NIM, nomor kartu, wajah).
-   - Server menerapkan blur atau pixelate kuat pada area tersebut. Versi blur yang dipublikasikan, foto asli disimpan di disk privat dan hanya bisa diakses penemu dan admin.
+   - Server menerapkan blur atau pixelate kuat pada area tersebut. Versi tersensor yang dipublikasikan menjadi satu-satunya salinan yang disimpan; salinan tanpa sensor tidak dibuat.
    - Untuk kategori "Kartu Identitas", tampilkan peringatan dan wajibkan langkah blur sebelum submit.
 C. Pencocokan foto otomatis (ImageMatcher)
    - Saat laporan baru dibuat, hitung perceptual hash (dHash atau pHash) dan histogram warna HSV, lalu simpan di database. Proses ini dijalankan lewat Queue job (driver database) agar request tidak lambat.
@@ -54,7 +53,7 @@ C. Pencocokan foto otomatis (ImageMatcher)
    - Tampilkan maksimal 5 kandidat teratas beserta persentase kemiripan di halaman detail ("Mungkin cocok dengan..."), dan kirim Notification ke pemilik laporan.
    - Dokumentasikan dengan jujur bahwa ini metode heuristik, lengkap dengan penjelasan algoritmanya.
 D. Watermark ringan (Watermarker)
-   - Tambahkan watermark teks "TelUFound" semi-transparan di sudut pada gambar publik (bukan pada foto asli).
+   - Tambahkan watermark teks "TelUFound" semi-transparan di sudut pada foto publik.
 E. (Opsional) Peta kampus
    - Halaman peta Leaflet dengan penanda lokasi laporan aktif, dengan filter tipe.
 
@@ -62,46 +61,45 @@ E. (Opsional) Peta kampus
 - CSRF sudah bawaan Laravel: pastikan @csrf ada di semua form dan token ikut di request AJAX.
 - Validasi lewat Form Request di setiap endpoint. Gunakan Eloquent/Query Builder berparameter, jangan raw query yang merangkai input. Blade {{ }} untuk auto-escape XSS (hindari {!! !!} untuk input pengguna).
 - Mass assignment: definisikan $fillable dengan hati-hati.
-- Rate limiting (RateLimiter/throttle middleware) pada login, registrasi, upload, dan klaim.
+- Rate limiting (RateLimiter/throttle middleware) pada login, registrasi, dan upload.
 - Otorisasi lewat Policy dan Gate di setiap aksi (user hanya bisa mengubah miliknya, area admin dipisahkan).
-- Foto asli di disk privat (storage/app/private), disajikan lewat controller dengan pengecekan hak akses. Foto publik di disk public (storage:link).
+- Hanya foto publik tersensor yang disimpan di disk public (storage:link); salinan tanpa sensor tidak dibuat.
 - Middleware kustom untuk security headers (CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy).
 - Jangan menyimpan rahasia di kode. Pastikan APP_DEBUG=false untuk produksi dan log tidak berisi password atau token.
 
 # DESAIN ANTARMUKA
 - Responsif (mobile-first), bahasa antarmuka Bahasa Indonesia.
 - Identitas visual sendiri: palet merah-putih dengan aksen netral, logo teks "TelUFound" sederhana (SVG buatan sendiri), komponen Blade yang konsisten (x-components) untuk kartu barang, tombol, form, badge status.
-- Halaman minimal: beranda (hero, pencarian cepat, laporan terbaru), daftar, detail, form lapor hilang, form lapor temuan, login/registrasi, dashboard pengguna ("Laporan saya", "Klaim saya", notifikasi), panel admin, halaman 404/500 kustom, dan halaman "Tentang".
+- Halaman minimal: beranda (hero, pencarian cepat, laporan terbaru), daftar, detail, form lapor hilang, form lapor temuan, login/registrasi, dashboard pengguna ("Laporan saya", kontak sosial, notifikasi), panel admin, halaman 404/500 kustom, dan halaman "Tentang".
 - Tangani state kosong, loading, serta pesan error dan sukses dengan baik (flash message).
 
 # STRUKTUR PROYEK (ikuti konvensi Laravel)
     app/
-      Enums/            (ItemType, ItemStatus, ClaimStatus, Category)
+      Enums/            (ItemType, ItemStatus, Category)
       Http/
-        Controllers/    (Auth, Item, Claim, Notification, Admin/*)
+        Controllers/    (Auth, Item, Notification, Admin/*)
         Middleware/     (EnsureAdmin, SecurityHeaders)
-        Requests/       (StoreItemRequest, StoreClaimRequest, CampusEmail rule, dll)
-      Models/           (User, Item, ItemImage, Claim, Report)
-      Notifications/    (ClaimReceived, ClaimDecided, SimilarItemFound)
-      Policies/         (ItemPolicy, ClaimPolicy)
+        Requests/       (StoreItemRequest, CampusEmail rule, dll)
+      Models/           (User, Item, ItemImage, Report)
+      Notifications/    (SimilarItemFound)
+      Policies/         (ItemPolicy)
       Jobs/             (ProcessItemImages, FindSimilarItems)
       Services/
         Media/          (ImageProcessor, ImageRedactor, Watermarker, ImageHasher, ColorHistogram, ImageMatcher)
-        ClaimService.php
     config/telufound.php
     database/ (migrations, factories, seeders)
-    resources/ (views/{layouts,components,items,claims,admin,auth}, css, js)
+    resources/ (views/{layouts,components,items,admin,auth}, css, js)
     routes/web.php
     tests/ (Unit/Media, Feature/*)
     docs/
     README.md
 
 # DATABASE
-Rancang skema lengkap dengan relasi Eloquent dan index yang masuk akal: users, items, item_images (path publik, path privat, hash, histogram, ukuran asli dan hasil kompresi), claims, notifications (tabel bawaan), reports. Buat migration, factory, dan seeder dengan data contoh minimal 15 laporan beserta gambar yang dibuat secara programatik atau gambar bebas lisensi, agar demo langsung bisa dilihat dengan `php artisan migrate --seed`.
+Rancang skema lengkap dengan relasi Eloquent dan index yang masuk akal: users, items, item_images (path publik, hash, histogram, ukuran asli dan hasil kompresi), notifications (tabel bawaan), reports. Buat migration, factory, dan seeder dengan data contoh minimal 15 laporan beserta gambar yang dibuat secara programatik atau gambar bebas lisensi, agar demo langsung bisa dilihat dengan `php artisan migrate --seed`.
 
 # TESTING
-- Unit test untuk kelas di Services/Media (validasi, resize, blur, hash, skor kemiripan) dan logika klaim.
-- Feature test untuk alur utama: registrasi dengan email kampus (diterima) dan non-kampus (ditolak), buat laporan, upload gambar, klaim, otorisasi (user tidak bisa mengubah laporan orang lain).
+- Unit test untuk kelas di Services/Media (validasi, resize, blur, hash, skor kemiripan).
+- Feature test untuk alur utama: registrasi dengan email kampus (diterima) dan non-kampus (ditolak), buat laporan, upload gambar, kontak langsung, otorisasi (user tidak bisa mengubah laporan orang lain).
 - Semua test harus lulus sebelum dianggap selesai (`php artisan test`).
 
 # DOKUMENTASI (untuk tugas dan HKI)
@@ -117,9 +115,9 @@ Buat di folder docs/ dan README.md:
 2. Autentikasi (validasi email kampus), role, middleware keamanan.
 3. CRUD laporan + upload dasar + daftar/detail/pencarian + Policy.
 4. Pipeline media (sanitasi, kompresi, thumbnail, watermark).
-5. Editor blur + penyimpanan foto asli privat.
+5. Editor blur + sensor permanen pada foto publik.
 6. Hash/histogram + queue job + mesin pencocokan + notifikasi kandidat.
-7. Klaim + notifikasi + dashboard pengguna.
+7. Kontak langsung + notifikasi + dashboard pengguna.
 8. Panel admin + statistik.
 9. UI polish, responsivitas, halaman error, peta (opsional).
 10. Seeder, test, dokumentasi, perapian akhir.

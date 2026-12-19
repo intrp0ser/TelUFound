@@ -1,31 +1,22 @@
 @props(['item'])
 
-@php
-    $image = $item->images->first();
-@endphp
+@php($image = $item->images->first())
 
-<article class="group overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-ink/20">
-    <a href="{{ route('items.show', $item) }}" class="block">
-        <div class="relative {{ $image ? 'aspect-[4/3]' : 'h-28' }} overflow-hidden bg-raised">
+<article class="report-card card group h-full overflow-hidden">
+    <a href="{{ route('items.show', $item) }}" class="flex h-full flex-col focus-visible:outline-offset-[-3px]">
+        <div class="relative aspect-[4/3] overflow-hidden bg-raised sm:aspect-[16/10]">
             @if ($image)
-                <img
-                    src="{{ Storage::disk('public')->url($image->thumbnail_path) }}"
-                    alt="Foto {{ $item->title }}"
-                    class="h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                >
+                <img src="{{ Storage::disk('public')->url($image->thumbnail_path) }}"
+                    alt="{{ __('Foto :title', ['title' => $item->title]) }}"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy" decoding="async">
             @else
                 <div class="flex h-full flex-col items-center justify-center gap-2 text-faint">
-                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <path d="M7 3.5h12.5L25 9v19.5H7z" stroke="currentColor" stroke-width="1.5"/>
-                        <circle cx="11" cy="9" r="1.75" stroke="currentColor" stroke-width="1.5"/>
-                    </svg>
+                    <x-icon name="camera" class="size-7" />
                     <span class="text-xs font-medium">{{ __('Tanpa foto') }}</span>
                 </div>
             @endif
-
-            <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            <div class="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-4 sm:top-4">
                 <x-type-badge :type="$item->type" />
                 @if ($item->status !== \App\Enums\ItemStatus::Active)
                     <x-status-badge :status="$item->status" />
@@ -33,23 +24,17 @@
             </div>
         </div>
 
-        <div class="p-5">
-            <p class="text-xs text-faint">
-                {{ $item->category->label() }}
-                <span aria-hidden="true">·</span>
-                {{ $item->location }}
-            </p>
-
-            <h3 class="mt-1.5 line-clamp-2 text-lg font-medium leading-snug group-hover:text-accent">
-                {{ $item->title }}
-            </h3>
-
-            <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
-                {{ $item->description }}
-            </p>
-
-            <div class="mt-4 text-xs text-faint">
-                <time datetime="{{ $item->occurred_at?->toDateString() }}">
+        <div class="flex flex-1 flex-col p-3 sm:p-5">
+            <p class="text-[11px] font-medium text-faint sm:text-xs">{{ $item->category->label() }}</p>
+            <h3 class="mt-1 line-clamp-2 text-sm leading-snug group-hover:text-accent sm:text-lg">{{ $item->title }}</h3>
+            <p class="mt-2 hidden text-sm leading-relaxed text-muted sm:line-clamp-2">{{ $item->description }}</p>
+            <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-3 text-[11px] text-muted sm:pt-5 sm:text-xs">
+                <span class="inline-flex min-w-0 items-center gap-1">
+                    <x-icon name="pin" class="size-4 text-accent" />
+                    <span class="truncate">{{ $item->location }}</span>
+                </span>
+                <time class="inline-flex items-center gap-1" datetime="{{ $item->occurred_at?->toDateString() }}">
+                    <x-icon name="calendar" class="size-4" />
                     {{ $item->occurred_at?->translatedFormat('j M Y') }}
                 </time>
             </div>

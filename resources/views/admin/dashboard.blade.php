@@ -203,7 +203,7 @@
                                 <span class="text-xs text-faint">{{ $report->created_at->diffForHumans() }}</span>
                             </div>
                             <p class="mt-2 line-clamp-2 text-sm font-medium">{{ $report->item?->title ?? __('Laporan telah dihapus') }}</p>
-                            <p class="mt-1 text-xs text-faint">{{ __('Dilaporkan :name', ['name' => $report->reporter->name]) }}</p>
+                            <p class="mt-1 text-xs text-faint">{{ __('Dilaporkan oleh :name', ['name' => $report->reporter->name]) }}</p>
                             <a href="{{ route('admin.reports.index', ['status' => 'terbuka']) }}" class="mt-2 inline-flex min-h-9 items-center text-xs font-medium text-accent hover:text-accent-strong">{{ __('Tinjau laporan') }}</a>
                         </article>
                     @endforeach

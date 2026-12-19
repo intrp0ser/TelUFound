@@ -11,11 +11,11 @@
 @section('meta_description', __('Buat laporan barang hilang atau temuan di TelUFound. Lengkapi ciri barang, lokasi, waktu, dan foto.'))
 
 @section('content')
-    <section class="border-b border-line">
-        <div class="container-page py-10 sm:py-12">
+    <section class="page-head border-b border-line">
+        <div class="container-page py-7 sm:py-9">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="eyebrow">{{ $isEdit ? __('Perbarui laporan') : __('Laporan baru') }}</p>
+                    <p class="eyebrow"><x-icon name="pin" class="size-4" /> {{ $isEdit ? __('Perbarui laporan') : __('Laporan baru') }}</p>
                     <h1 class="mt-1 text-3xl leading-tight sm:text-4xl" data-type-title data-title-lost="{{ __('Lapor barang hilang') }}" data-title-found="{{ __('Lapor barang temuan') }}">
                         {{ $isEdit ? __('Edit laporan') : ($isFound ? __('Lapor barang temuan') : __('Lapor barang hilang')) }}
                     </h1>
@@ -37,7 +37,7 @@
         </div>
     </section>
 
-    <section class="container-page py-10 sm:py-12">
+    <section class="container-page py-7 sm:py-9">
         @if ($errors->any())
             <x-alert type="error" class="mb-6">
                 <span class="block font-medium">{{ __('Laporan belum dapat dikirim.') }}</span>
@@ -64,7 +64,7 @@
 
             <div class="space-y-6">
                 <div class="card card-pad">
-                    <h2 class="text-lg font-medium">{{ __('Jenis laporan') }}</h2>
+                    <h2 class="flex items-center gap-2.5 text-xl"><x-icon name="tag" class="text-accent" /> {{ __('Jenis laporan') }}</h2>
 
                     @if ($isEdit)
                         <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-raised/60 p-4">
@@ -75,10 +75,10 @@
                         <div class="mt-4 grid gap-3 sm:grid-cols-2">
                             <label class="cursor-pointer">
                                 <input type="radio" name="type" value="hilang" class="peer sr-only" @checked($currentType === 'hilang')>
-                                <span class="flex h-full flex-col rounded-lg border border-line bg-surface p-4 transition-colors peer-checked:border-brand-600 peer-checked:bg-raised peer-focus-visible:ring-2 peer-focus-visible:ring-brand-200">
+                                <span class="report-choice">
                                     <span class="flex items-center justify-between gap-2">
-                                        <span class="font-medium">{{ __('Barang hilang') }}</span>
-                                        <span class="badge-lost">{{ __('Hilang') }}</span>
+                                        <span class="inline-flex items-center gap-2 font-semibold"><x-icon name="search" />{{ __('Barang hilang') }}</span>
+                                        <span class="choice-dot" aria-hidden="true"></span>
                                     </span>
                                     <span class="mt-2 text-sm leading-relaxed text-muted">{{ __('Saya kehilangan barang dan ingin mencari keberadaannya.') }}</span>
                                 </span>
@@ -86,10 +86,10 @@
 
                             <label class="cursor-pointer">
                                 <input type="radio" name="type" value="temuan" class="peer sr-only" @checked($currentType === 'temuan')>
-                                <span class="flex h-full flex-col rounded-lg border border-line bg-surface p-4 transition-colors peer-checked:border-brand-600 peer-checked:bg-raised peer-focus-visible:ring-2 peer-focus-visible:ring-brand-200">
+                                <span class="report-choice">
                                     <span class="flex items-center justify-between gap-2">
-                                        <span class="font-medium">{{ __('Barang temuan') }}</span>
-                                        <span class="badge-found">{{ __('Temuan') }}</span>
+                                        <span class="inline-flex items-center gap-2 font-semibold"><x-icon name="tag" />{{ __('Barang temuan') }}</span>
+                                        <span class="choice-dot" aria-hidden="true"></span>
                                     </span>
                                     <span class="mt-2 text-sm leading-relaxed text-muted">{{ __('Saya menemukan barang dan ingin mengembalikannya ke pemilik.') }}</span>
                                 </span>
@@ -102,7 +102,7 @@
                 </div>
 
                 <div class="card card-pad">
-                    <h2 class="text-lg font-medium">{{ __('Detail barang') }}</h2>
+                    <h2 class="flex items-center gap-2.5 text-xl"><x-icon name="pin" class="text-accent" /> {{ __('Detail barang') }}</h2>
 
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         <div>
@@ -212,7 +212,7 @@
                 </div>
 
                 <div class="card card-pad">
-                    <h2 class="text-lg font-medium">{{ __('Foto barang') }}</h2>
+                    <h2 class="flex items-center gap-2.5 text-xl"><x-icon name="camera" class="text-accent" /> {{ __('Foto barang') }}</h2>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         {{ __('Unggah 1–3 foto. Format JPEG, PNG, atau WebP, maksimal 5 MB dan 16 MP per foto. Foto akan dikompresi, dibersihkan dari metadata, dan diberi watermark.') }}
                     </p>
@@ -253,7 +253,7 @@
                             id="images"
                             name="images[]"
                             type="file"
-                            class="field file:mr-3 file:rounded-md file:border-0 file:bg-raised file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink"
+                            class="field photo-picker file:mr-3 file:rounded-md file:border-0 file:bg-raised file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-ink"
                             accept="image/jpeg,image/png,image/webp"
                             multiple
                             data-image-input
@@ -264,7 +264,7 @@
                         <div class="mt-4 rounded-lg border border-line bg-raised/60 p-4">
                             <p class="text-sm font-medium">{{ __('Editor sensor') }}</p>
                             <p class="mt-1 text-xs leading-relaxed text-muted">
-                                {{ __('Tarik kotak pada area yang ingin diblur. Gunakan tombol “Sensor seluruh foto” jika foto hanya berisi dokumen identitas.') }}
+                                {{ __('Tarik kotak pada area yang ingin disensor. Gunakan tombol “Sensor seluruh foto” jika foto hanya berisi dokumen identitas.') }}
                             </p>
                             <div data-image-previews class="mt-3 grid gap-3"></div>
                             <div data-redactions></div>
@@ -290,8 +290,8 @@
             </div>
 
             <aside class="space-y-4 lg:sticky lg:top-24">
-                <div class="card card-pad">
-                    <h2 class="text-lg font-medium">{{ $isEdit ? __('Simpan perubahan') : __('Kirim laporan') }}</h2>
+                <div class="card card-pad submit-panel">
+                    <h2 class="text-xl">{{ $isEdit ? __('Simpan perubahan') : __('Kirim laporan') }}</h2>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         @if ($isEdit)
                             {{ __('Perubahan langsung terlihat setelah disimpan. Foto yang sudah ada tetap dapat diakses.') }}

@@ -3,7 +3,6 @@
 @php
     $data = $notification->data;
     $unread = $notification->read_at === null;
-    $url = $data['url'] ?? route('notifications.index');
     $isSimilarItem = ($data['kind'] ?? null) === 'similar_item' && isset($data['candidate_title'], $data['score_value']);
     $title = $isSimilarItem
         ? __('Ada kandidat barang yang mirip')
@@ -13,23 +12,16 @@
         : ($data['message'] ?? '');
 @endphp
 
-<div class="flex gap-3 border-b border-line py-4 last:border-b-0">
-    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full {{ $unread ? 'bg-brand-600' : 'bg-line' }}" aria-hidden="true"></span>
-
+<form method="POST" action="{{ route('notifications.read', $notification) }}" class="flex gap-3 border-b border-line py-4 last:border-b-0">
+    @csrf
+    <span class="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl {{ $unread ? 'bg-brand-50 text-accent' : 'bg-raised text-faint' }}">
+        <x-icon :name="$isSimilarItem ? 'search' : 'mail'" class="size-4" />
+    </span>
     <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-start justify-between gap-2">
-            @if ($unread)
-                <form method="POST" action="{{ route('notifications.read', $notification) }}">
-                    @csrf
-                    <button type="submit" class="text-left text-sm font-medium text-ink hover:text-accent">
-                        {{ $title }}
-                    </button>
-                </form>
-            @else
-                <a href="{{ $url }}" class="text-sm font-medium text-ink hover:text-accent">
-                    {{ $title }}
-                </a>
-            @endif
+            <button type="submit" class="text-left text-sm font-medium text-ink hover:text-accent">
+                {{ $title }}
+            </button>
 
             <span class="text-xs text-faint">
                 {{ $notification->created_at->diffForHumans() }}
@@ -47,7 +39,7 @@
                 <span class="text-faint">{{ __('Sudah dibaca') }}</span>
             @endif
 
-            <a href="{{ $url }}" class="font-medium text-accent hover:text-accent-strong">{{ __('Buka') }}</a>
+            <button type="submit" class="font-medium text-accent hover:text-accent-strong">{{ __('Buka') }}</button>
         </div>
     </div>
-</div>
+</form>

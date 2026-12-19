@@ -6,11 +6,11 @@
 @section('content')
     @php($unreadCount = auth()->user()->unreadNotifications()->count())
 
-    <section class="border-b border-line">
-        <div class="container-page py-10 sm:py-12">
+    <section class="page-head border-b border-line">
+        <div class="container-page py-7 sm:py-9">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="eyebrow">{{ __('Kotak masuk') }}</p>
+                    <p class="eyebrow"><x-icon name="pin" class="size-4" /> {{ __('Kotak masuk') }}</p>
                     <h1 class="mt-1 text-3xl leading-tight sm:text-4xl">{{ __('Notifikasi') }}</h1>
                     <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
                         {{ __('Kabar kandidat barang yang mirip dengan laporan Anda.') }}
@@ -35,7 +35,7 @@
         </div>
     </section>
 
-    <section class="container-page py-10 sm:py-12">
+    <section class="container-page py-7 sm:py-9">
         <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
             <div class="card overflow-hidden">
                 <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
@@ -76,7 +76,7 @@
 
                 <div class="card p-5">
                     <p class="text-sm font-medium">{{ __('Kontak sosial terbuka') }}</p>
-                    <p class="mt-2 text-xs leading-relaxed text-muted">{{ __('Instagram dan Line pelapor/penemu tertera langsung di halaman laporan. Tidak ada proses klaim.') }}</p>
+                    <p class="mt-2 text-xs leading-relaxed text-muted">{{ __('Instagram dan Line pelapor/penemu tertera langsung di halaman laporan.') }}</p>
                 </div>
 
                 <a href="{{ route('dashboard') }}" class="btn-secondary btn-block">{{ __('Kembali ke dashboard') }}</a>

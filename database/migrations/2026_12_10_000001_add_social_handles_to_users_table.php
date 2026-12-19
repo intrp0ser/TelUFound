@@ -1,6 +1,6 @@
 <?php
 
-/** TelUFound - Adds Instagram and Line handles for claim contact. */
+/** TelUFound - Adds public Instagram and Line contact handles to users. */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

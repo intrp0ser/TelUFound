@@ -22,12 +22,10 @@ class ImageMatcher
     public function score(Item $source, Item $candidate): array
     {
         $best = ['hash' => 0.0, 'histogram' => 0.0, 'image_pair' => 0.0];
-        foreach ($source->images as $sourceImage) {
-            foreach ($candidate->images as $candidateImage) {
-                if (! $sourceImage instanceof ItemImage || ! $candidateImage instanceof ItemImage || ! $sourceImage->perceptual_hash || ! $candidateImage->perceptual_hash || ! is_array($sourceImage->color_histogram) || ! is_array($candidateImage->color_histogram)) {
-                    continue;
-                }
-
+        $sourceImages = $source->images->filter($this->hasDescriptors(...));
+        $candidateImages = $candidate->images->filter($this->hasDescriptors(...));
+        foreach ($sourceImages as $sourceImage) {
+            foreach ($candidateImages as $candidateImage) {
                 $hashScore = 1 - ($this->hasher->distance($sourceImage->perceptual_hash, $candidateImage->perceptual_hash) / 64);
                 $histogramScore = $this->histogram->similarity($sourceImage->color_histogram, $candidateImage->color_histogram);
                 $pairScore = ($hashScore * 0.6) + ($histogramScore * 0.4);
@@ -51,6 +49,24 @@ class ImageMatcher
         }
 
         return [...$signals, 'score' => round(max(0.0, min(1.0, $score)), 4)];
+    }
+
+    /** @param array<string, float> $signals */
+    public function qualifies(array $signals): bool
+    {
+        return $signals['image_pair'] > 0
+            && $signals['score'] >= config('telufound.matching.threshold')
+            && ($signals['location'] === 1.0 || $signals['image_pair'] >= config('telufound.matching.cross_location_min_visual'));
+    }
+
+    private function hasDescriptors(ItemImage $image): bool
+    {
+        $hash = $image->perceptual_hash;
+        $bins = $image->color_histogram;
+
+        return is_string($hash) && strlen($hash) === 16 && ctype_xdigit($hash)
+            && is_array($bins) && array_is_list($bins) && count($bins) === 72
+            && array_filter($bins, fn ($bin): bool => ! is_numeric($bin) || $bin < 0 || $bin > 1) === [];
     }
 
     private function colorSimilarity(?string $left, ?string $right): float

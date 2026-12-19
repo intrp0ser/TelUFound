@@ -57,7 +57,7 @@ Validasi ganda (klien + server) penting karena atribut `accept` pada input file 
 3. `scaleDown(width: 1280, height: 1280)` dengan rasio tetap; gambar yang lebih kecil tidak diperbesar.
 4. Mengenkode ulang seluruh gambar ke WebP kualitas 80.
 
-Karena gambar **didekode lalu dienkode ulang**, metadata EXIF—termasuk GPS, model kamera, dan timestamp—tidak ikut tersimpan. Ini lebih aman daripada sekadar menghapus tag tertentu karena data yang tidak dikenali pun ikut hilang.
+Karena gambar **didekode lalu dienkode ulang**, metadata EXIF (termasuk GPS, model kamera, dan timestamp) tidak ikut tersimpan. Ini lebih aman daripada sekadar menghapus tag tertentu karena data yang tidak dikenali pun ikut hilang.
 
 Tidak ada salinan tanpa sensor yang disimpan. Hasil encode langsung masuk ke tahap pixelation, lalu versi tersensor itulah yang ditulis ke disk bersama thumbnail.
 
@@ -172,11 +172,13 @@ Sebelum skor dihitung, `FindSimilarItems` hanya mengambil laporan:
 - Status `aktif`.
 - Tidak disembunyikan.
 - Kategori sama.
-- Lokasi sama.
+- Akun berbeda dan aktif. Pencarian memprioritaskan gedung yang sama dalam batas 200 laporan per pemindaian.
 - `occurred_at` dalam ±45 hari dari laporan sumber.
 - Memiliki gambar (laporan sumber wajib memiliki gambar).
 
-Kandidat dengan skor ≥ 0,54 diurutkan menurun, diambil maksimal 5, lalu disimpan di `item_matches`. Setiap pasangan juga disimpan sebagai match balik agar laporan lama langsung menampilkan laporan baru, dan kedua pemilik menerima notifikasi untuk match baru. Match balik untuk pasangan yang turun di bawah ambang dihapus; kandidat yang hanya tergeser dari lima teratas tetap dipertahankan.
+Skor gabungan minimal 0,54. Bila lokasi berbeda, skor visual `image_pair` juga wajib mencapai 0,85. Ini ambang heuristik yang bisa diatur di `config/telufound.php`. Setiap laporan menampung maksimal lima pasangan. Jika daftar salah satu laporan penuh, pasangan baru harus mengungguli pasangan terlemah. Untuk skor yang sama, ID laporan yang lebih kecil diprioritaskan. Sistem menghapus kedua arah pasangan yang tergeser.
+
+Pasangan baru memicu notifikasi pada kedua pemilik. Pengguna yang sama menerima maksimal satu notifikasi per kandidat dalam waktu 24 jam. Perintah `php artisan telufound:rematch` menjadwalkan penghitungan ulang tanpa notifikasi.
 
 ### 8.4 Contoh Perhitungan
 
@@ -209,7 +211,7 @@ Jika dua laporan tidak memiliki gambar, skor maksimum dari konteks adalah `0,12 
 
 - Ini **bukan** deteksi objek atau face recognition. Tidak ada model AI yang dilatih.
 - Foto dengan sudut, pencahayaan, atau crop yang sangat berbeda dapat gagal mendapatkan skor tinggi.
-- Prapenyaringan kategori dan lokasi yang ketat dapat melewatkan kandidat yang sebenarnya cocok tetapi salah pilih kategori/lokasi.
+- Kesalahan memilih kategori, perbedaan lokasi dengan skor visual rendah, dan batas pemindaian dapat membuat kandidat terlewat.
 - Sensor area dilakukan manual oleh pengguna; sistem tidak mendeteksi wajah atau teks secara otomatis.
 - Watermark bersifat deterrent, bukan perlindungan kriptografis.
 - Semua kandidat harus diperiksa manusia sebelum menghubungi pihak lain.

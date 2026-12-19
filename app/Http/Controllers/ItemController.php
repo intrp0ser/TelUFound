@@ -8,38 +8,25 @@ use App\Enums\Category;
 use App\Enums\ItemStatus;
 use App\Enums\ItemType;
 use App\Http\Requests\ItemActionRequest;
+use App\Http\Requests\SearchItemRequest;
 use App\Http\Requests\StoreItemRequest;
 use App\Http\Requests\UpdateItemRequest;
-use App\Jobs\FindSimilarItems;
-use App\Jobs\ProcessItemImages;
 use App\Models\Item;
-use App\Models\ItemMatch;
-use App\Services\Media\ImageProcessor;
+use App\Services\ReportWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use InvalidArgumentException;
 
 class ItemController extends Controller
 {
-    public function index(Request $request): View
+    public function index(SearchItemRequest $request): View
     {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', 'string'],
-            'location' => ['nullable', 'string'],
-            'type' => ['nullable', 'string'],
-            'status' => ['nullable', 'string'],
-            'from' => ['nullable', 'date'],
-            'until' => ['nullable', 'date'],
-            'sort' => ['nullable', 'in:terbaru,terlama,judul'],
-        ]);
+        $filters = $request->validated();
 
         $items = Item::query()
             ->visible()
-            ->with(['images', 'user'])
+            ->with('images')
             ->filter($filters)
             ->latestFirst($filters['sort'] ?? 'terbaru')
             ->paginate(12)
@@ -68,32 +55,14 @@ class ItemController extends Controller
         ]);
     }
 
-    public function store(StoreItemRequest $request, ImageProcessor $processor): RedirectResponse
+    public function store(StoreItemRequest $request, ReportWriter $writer): RedirectResponse
     {
         $this->authorize('create', Item::class);
-        $data = $request->validated();
-
-        try {
-            [$item, $imageIds] = DB::transaction(function () use ($request, $data, $processor): array {
-                $item = Item::query()->create([
-                    ...collect($data)->except(['images', 'redactions'])->all(),
-                    'user_id' => $request->user()->id,
-                ]);
-                $imageIds = [];
-                foreach ($request->file('images', []) as $index => $upload) {
-                    $image = $item->images()->create($processor->process($upload, $data['redactions'][$index] ?? []));
-                    $imageIds[] = $image->id;
-                }
-
-                return [$item, $imageIds];
-            });
-        } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['images' => $exception->getMessage()]);
-        }
-
-        foreach ($imageIds as $imageId) {
-            ProcessItemImages::dispatch($imageId)->afterCommit();
-        }
+        $item = $writer->save(
+            $request->user()->items()->make(),
+            $request->validated(),
+            $request->file('images', []),
+        );
 
         return redirect()->route('items.show', $item)->with('success', __('Laporan berhasil dipublikasikan. Foto sedang dianalisis untuk mencari kandidat yang mirip.'));
     }
@@ -106,14 +75,16 @@ class ItemController extends Controller
         }
 
         $item->load(['images', 'user']);
-        $matches = $item->outgoingMatches()
-            ->with(['candidateItem.images', 'candidateItem.user'])
-            ->whereHas('candidateItem', fn ($query) => $query
-                ->where('is_hidden', false)
-                ->where('status', ItemStatus::Active->value))
-            ->orderByDesc('score')
-            ->limit((int) config('telufound.matching.max_candidates'))
-            ->get();
+        $matches = $item->is_hidden || ! $item->user->is_active || $item->status !== ItemStatus::Active
+            ? collect()
+            : $item->outgoingMatches()
+                ->with('candidateItem.images')
+                ->whereHas('candidateItem', fn ($query) => $query
+                    ->matchable()
+                    ->where('user_id', '!=', $item->user_id))
+                ->orderByDesc('score')->orderBy('candidate_item_id')
+                ->limit((int) config('telufound.matching.max_candidates'))
+                ->get();
 
         return view('items.show', compact('item', 'matches'));
     }
@@ -131,37 +102,10 @@ class ItemController extends Controller
         ]);
     }
 
-    public function update(UpdateItemRequest $request, Item $item, ImageProcessor $processor): RedirectResponse
+    public function update(UpdateItemRequest $request, Item $item, ReportWriter $writer): RedirectResponse
     {
         $this->authorize('update', $item);
-        $data = $request->validated();
-
-        try {
-            $imageIds = DB::transaction(function () use ($request, $item, $data, $processor): array {
-                $lockedItem = Item::query()->whereKey($item->getKey())->lockForUpdate()->firstOrFail();
-                $lockedItem->update(collect($data)->except(['images', 'redactions', 'type'])->all());
-                $imageIds = [];
-                foreach ($request->file('images', []) as $index => $upload) {
-                    if ($lockedItem->images()->count() >= (int) config('telufound.media.max_files')) {
-                        throw ValidationException::withMessages(['images' => __('Setiap laporan maksimal memiliki tiga foto.')]);
-                    }
-                    $image = $lockedItem->images()->create($processor->process($upload, $data['redactions'][$index] ?? []));
-                    $imageIds[] = $image->id;
-                }
-
-                return $imageIds;
-            });
-        } catch (InvalidArgumentException $exception) {
-            throw ValidationException::withMessages(['images' => $exception->getMessage()]);
-        }
-
-        foreach ($imageIds as $imageId) {
-            ProcessItemImages::dispatch($imageId)->afterCommit();
-        }
-
-        if ($imageIds === []) {
-            FindSimilarItems::dispatch($item->id)->afterCommit();
-        }
+        $writer->save($item, $request->validated(), $request->file('images', []));
 
         return redirect()->route('items.show', $item)->with('success', __('Laporan berhasil diperbarui.'));
     }
@@ -170,12 +114,21 @@ class ItemController extends Controller
     {
         $this->authorize('close', $item);
         $status = $request->validated('action') === 'selesai' ? ItemStatus::Completed : ItemStatus::Closed;
-        $item->update(['status' => $status, 'closed_at' => now()]);
+        $changed = DB::transaction(function () use ($item, $status): bool {
+            $changed = Item::query()->whereKey($item->id)
+                ->where('status', ItemStatus::Active->value)
+                ->update(['status' => $status->value, 'closed_at' => now()]);
+            if ($changed === 0) {
+                return false;
+            }
+            $item->removeMatches();
 
-        ItemMatch::query()
-            ->where('source_item_id', $item->id)
-            ->orWhere('candidate_item_id', $item->id)
-            ->delete();
+            return true;
+        });
+
+        if (! $changed) {
+            return redirect()->route('items.show', $item)->with('error', __('Status laporan sudah final dan tidak dapat diubah.'));
+        }
 
         return redirect()->route('items.show', $item)->with('success', __('Status laporan berhasil diperbarui.'));
     }

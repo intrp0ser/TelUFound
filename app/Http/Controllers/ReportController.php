@@ -14,7 +14,7 @@ class ReportController extends Controller
     {
         $viewer = $request->user();
 
-        abort_if($item->user_id === $viewer->id, 422, __('Anda tidak dapat melaporkan laporan sendiri.'));
+        abort_if($item->user_id === $viewer->id, 422, __('Anda tidak dapat melaporkan barang milik Anda sendiri.'));
 
         if ($item->is_hidden && ! ($viewer->isAdmin() && $viewer->is_active)) {
             abort(404);

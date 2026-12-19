@@ -32,7 +32,7 @@ function initTheme() {
         });
 
         if (meta) {
-            meta.setAttribute('content', isDark ? '#161513' : '#f7f4ee');
+            meta.setAttribute('content', isDark ? '#101522' : '#f6f7fa');
         }
     };
 
@@ -153,7 +153,6 @@ function initPasswordToggles() {
         button.addEventListener('click', () => {
             const reveal = input.type === 'password';
             input.type = reveal ? 'text' : 'password';
-            button.textContent = reveal ? 'Sembunyikan' : 'Tampilkan';
             button.setAttribute('aria-pressed', String(reveal));
         });
     });

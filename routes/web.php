@@ -18,15 +18,6 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome', [
-        'recentItems' => Item::query()->visible()->whereHas('images')->with('images')->latest('occurred_at')->take(6)->get(),
-        'activeCount' => Item::query()->visible()->where('status', ItemStatus::Active->value)->count(),
-        'reunitedCount' => Item::query()->visible()->where('status', ItemStatus::Completed->value)->count(),
-    ]);
-})->name('home');
-Route::view('/tentang', 'about')->name('about');
-
 Route::post('/bahasa/{locale}', function (string $locale) {
     abort_unless(in_array($locale, ['id', 'en'], true), 404);
     session(['locale' => $locale]);
@@ -55,12 +46,20 @@ Route::middleware('auth')->group(function (): void {
     })->middleware('throttle:6,1')->name('verification.send');
 });
 
-Route::get('/barang', [ItemController::class, 'index'])->name('items.index');
-Route::get('/barang/{item}', [ItemController::class, 'show'])->name('items.show');
-
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('/', function () {
+        return view('welcome', [
+            'recentItems' => Item::query()->visible()->whereHas('images')->with('images')->latestFirst()->take(6)->get(),
+            'activeCount' => Item::query()->visible()->where('status', ItemStatus::Active->value)->count(),
+            'reunitedCount' => Item::query()->visible()->where('status', ItemStatus::Completed->value)->count(),
+        ]);
+    })->name('home');
+    Route::view('/tentang', 'about')->name('about');
+    Route::get('/barang', [ItemController::class, 'index'])->name('items.index');
+    Route::get('/barang/{item}', [ItemController::class, 'show'])->name('items.show');
+
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/lapor', [ItemController::class, 'create'])->name('items.create');

@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Enums\Category;
+use App\Jobs\ProcessItemImages;
 use App\Models\Item;
 use App\Models\ItemImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -45,7 +47,7 @@ class ItemReportTest extends TestCase
             ->assertSee($item->title);
     }
 
-    public function test_a_found_report_no_longer_requires_a_verification_question(): void
+    public function test_a_found_report_can_be_created_with_a_storage_location(): void
     {
         Storage::fake('public');
         Storage::fake('local');
@@ -89,8 +91,9 @@ class ItemReportTest extends TestCase
     public function test_hidden_reports_are_only_visible_to_the_owner_and_admins(): void
     {
         $item = Item::factory()->create(['is_hidden' => true]);
+        $otherUser = User::factory()->create();
 
-        $this->get(route('items.show', $item))->assertNotFound();
+        $this->actingAs($otherUser)->get(route('items.show', $item))->assertNotFound();
 
         $this->actingAs($item->user)->get(route('items.show', $item))->assertOk();
 
@@ -100,15 +103,16 @@ class ItemReportTest extends TestCase
 
     public function test_the_list_page_filters_by_type_and_keyword(): void
     {
+        $viewer = User::factory()->create();
         $lost = Item::factory()->lost()->create(['title' => 'Dompet hitam tertinggal di lobi']);
         $found = Item::factory()->found()->create(['title' => 'Payung biru ditemukan di kantin']);
 
-        $this->get(route('items.index', ['type' => 'hilang']))
+        $this->actingAs($viewer)->get(route('items.index', ['type' => 'hilang']))
             ->assertOk()
             ->assertSee($lost->title)
             ->assertDontSee($found->title);
 
-        $this->get(route('items.index', ['q' => 'payung']))
+        $this->actingAs($viewer)->get(route('items.index', ['q' => 'payung']))
             ->assertOk()
             ->assertSee($found->title)
             ->assertDontSee($lost->title);
@@ -278,7 +282,93 @@ class ItemReportTest extends TestCase
     {
         Item::factory()->count(3)->create();
 
-        $this->get(route('items.index', ['page' => 1000000]))->assertOk();
+        $this->actingAs(User::factory()->create())
+            ->get(route('items.index', ['page' => 1000000]))
+            ->assertOk();
+    }
+
+    public function test_a_found_report_keeps_a_required_storage_location_on_edit(): void
+    {
+        $item = Item::factory()->found()->create();
+        $original = $item->storage_location;
+        $this->actingAs($item->user)
+            ->put(route('items.update', $item), $this->updatePayload($item, ['storage_location' => '']))
+            ->assertSessionHasErrors('storage_location');
+
+        $this->assertSame($original, $item->refresh()->storage_location);
+    }
+
+    public function test_bad_second_upload_leaves_no_partial_report_or_files(): void
+    {
+        Storage::fake('public');
+        $payload = $this->reportPayload();
+        $payload['images'][] = UploadedFile::fake()->createWithContent('broken.png', 'Berkas rusak');
+        $this->actingAs(User::factory()->create())->post(route('items.store'), $payload)
+            ->assertSessionHasErrors('images');
+
+        $this->assertDatabaseCount('items', 0);
+        $this->assertDatabaseCount('item_images', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_edit_above_the_photo_limit_keeps_existing_files_and_data(): void
+    {
+        Storage::fake('public');
+        $item = Item::factory()->lost()->create(['category' => Category::Electronics]);
+        $previousTitle = $item->title;
+        $images = ItemImage::factory()->count(2)->for($item)->create();
+        $path = $images[0]->public_path;
+        Storage::disk('public')->put($path, 'original');
+        $this->actingAs($item->user)->put(route('items.update', $item), $this->updatePayload($item, [
+            'title' => 'Judul berbeda',
+            'images' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+        ]))->assertSessionHasErrors('images');
+
+        $this->assertSame($previousTitle, $item->refresh()->title);
+        $this->assertCount(2, $item->images);
+        $this->assertSame([$path], Storage::disk('public')->allFiles());
+    }
+
+    public function test_multiple_photos_are_analyzed_in_one_batch(): void
+    {
+        Storage::fake('public');
+        Queue::fake([ProcessItemImages::class]);
+        $payload = $this->reportPayload();
+        $payload['images'][] = UploadedFile::fake()->image('kedua.jpg', 120, 120);
+        $payload['storage_location'] = 'Tidak berlaku pada laporan hilang';
+        $this->actingAs(User::factory()->create())->post(route('items.store'), $payload)->assertRedirect();
+        $this->assertDatabaseCount('item_images', 2);
+        $this->assertNull(Item::query()->sole()->storage_location);
+        Queue::assertPushed(ProcessItemImages::class, 1);
+        Queue::assertPushed(ProcessItemImages::class, fn ($job) => $job->itemImageId === ItemImage::query()->orderBy('id')->pluck('id')->all());
+    }
+
+    public function test_overlapping_redactions_count_only_once_for_identity_cards(): void
+    {
+        Storage::fake('public');
+        $payload = $this->reportPayload();
+        $payload['category'] = Category::IdentityCard->value;
+        $payload['redactions'] = [[
+            ['x' => 10, 'y' => 20, 'width' => 80, 'height' => 80],
+            ['x' => 20, 'y' => 30, 'width' => 80, 'height' => 80],
+        ]];
+        $this->actingAs(User::factory()->create())->post(route('items.store'), $payload)
+            ->assertSessionHasErrors('redactions.0');
+        $this->assertDatabaseCount('items', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_disjoint_redactions_meet_the_exact_minimum_together(): void
+    {
+        Storage::fake('public');
+        $payload = $this->reportPayload();
+        $payload['category'] = Category::IdentityCard->value;
+        $payload['redactions'] = [[
+            ['x' => 0, 'y' => 0, 'width' => 80, 'height' => 60],
+            ['x' => 0, 'y' => 100, 'width' => 80, 'height' => 60],
+        ]];
+        $this->actingAs(User::factory()->create())->post(route('items.store'), $payload)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('item_images', 1);
     }
 
     /** @return array<string, mixed> */

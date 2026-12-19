@@ -26,17 +26,30 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:3', 'max:100'],
-            'email' => ['bail', 'required', 'string', 'max:120', 'email:rfc,dns', new CampusEmail, 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:32', 'regex:/^[0-9+() .-]+$/'],
-            'instagram_username' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9._]+$/'],
-            'line_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9._@-]+$/'],
+            'email' => ['bail', 'required', 'string', 'max:120', new CampusEmail, 'email:rfc,dns', 'unique:users,email'],
+            'instagram_username' => ['nullable', 'required_without:line_id', 'string', 'max:30', 'regex:/^[A-Za-z0-9._]+$/'],
+            'line_id' => ['nullable', 'required_without:instagram_username', 'string', 'max:32', 'regex:/^[A-Za-z0-9._@-]+$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'instagram_username.required_without' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
+            'line_id.required_without' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
         ];
     }
 
     protected function prepareForValidation(): void
     {
         $normalized = [];
+        if (is_string($this->input('email'))) {
+            $normalized['email'] = strtolower(trim($this->input('email')));
+        }
         foreach (['instagram_username', 'line_id'] as $field) {
             $value = $this->input($field);
             if (is_string($value)) {

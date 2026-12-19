@@ -1,11 +1,9 @@
 @props(['title', 'description' => null])
 
 <div class="rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center">
-    <svg class="mx-auto h-8 w-8 text-faint" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M7 3.5h12.5L25 9v19.5H7z" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="11" cy="9" r="1.75" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M12 17h8M12 21h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
+    <div class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-50 text-accent">
+        <x-icon name="search" class="size-7" />
+    </div>
 
     <h3 class="mt-4 text-lg">{{ $title }}</h3>
 

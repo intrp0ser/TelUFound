@@ -87,6 +87,7 @@ return [
             'location' => 0.10,
         ],
         'threshold' => 0.54,
+        'cross_location_min_visual' => 0.85,
         'max_candidates' => 5,
         'max_scan' => 200,
         'date_window_days' => 45,

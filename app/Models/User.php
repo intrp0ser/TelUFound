@@ -17,7 +17,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasFactory, Notifiable;
 
     /** @var array<int, string> */
-    protected $fillable = ['name', 'email', 'password', 'phone', 'instagram_username', 'line_id', 'role', 'is_active'];
+    protected $fillable = ['name', 'email', 'password', 'instagram_username', 'line_id', 'role', 'is_active'];
 
     /** @var array<int, string> */
     protected $hidden = ['password', 'remember_token'];

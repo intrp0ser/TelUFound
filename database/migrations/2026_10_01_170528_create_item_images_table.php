@@ -1,6 +1,6 @@
 <?php
 
-/** TelUFound - Public, private, and derived image metadata schema. */
+/** TelUFound - Public and derived image metadata schema. */
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -18,7 +18,6 @@ return new class extends Migration
             $table->foreignId('item_id')->constrained()->cascadeOnDelete();
             $table->string('public_path');
             $table->string('thumbnail_path');
-            $table->string('private_path');
             $table->string('perceptual_hash', 64)->nullable()->index();
             $table->json('color_histogram')->nullable();
             $table->json('redactions')->nullable();

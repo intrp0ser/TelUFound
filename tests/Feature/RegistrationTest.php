@@ -5,18 +5,38 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Validator::fakeDnsLookups();
+    }
+
+    public function test_registration_checks_existing_addresses_after_normalization(): void
+    {
+        User::factory()->create(['email' => 'existing@student.telkomuniversity.ac.id']);
+        $this->post(route('register.store'), [
+            'name' => 'Mahasiswa Telkom',
+            'email' => 'EXISTING@STUDENT.TELKOMUNIVERSITY.AC.ID',
+            'instagram_username' => 'existing',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_a_campus_email_can_register(): void
     {
         $response = $this->post(route('register.store'), [
             'name' => 'Mahasiswa Telkom',
             'email' => 'mahasiswa@student.telkomuniversity.ac.id',
-            'phone' => '081234567890',
             'instagram_username' => '@mahasiswa.telkom',
             'line_id' => '@mahasiswatelkom',
             'password' => 'rahasia123',
@@ -34,12 +54,29 @@ class RegistrationTest extends TestCase
         ]);
     }
 
+    public function test_registration_requires_at_least_one_social_handle(): void
+    {
+        $response = $this->from(route('register'))->post(route('register.store'), [
+            'name' => 'Mahasiswa Telkom',
+            'email' => 'tanpa.sosmed@student.telkomuniversity.ac.id',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $response->assertRedirect(route('register'));
+        $response->assertSessionHasErrors([
+            'instagram_username' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
+            'line_id' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
+        ]);
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
     public function test_a_non_campus_email_is_rejected(): void
     {
         $response = $this->from(route('register'))->post(route('register.store'), [
             'name' => 'Pengguna Umum',
             'email' => 'pengguna@gmail.com',
-            'phone' => '081234567890',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
         ]);
@@ -75,7 +112,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $response = $this->post(route('login.store'), [
-            'email' => 'aktif@student.telkomuniversity.ac.id',
+            'email' => 'Aktif@STUDENT.telkomuniversity.ac.id',
             'password' => 'rahasia123',
         ]);
 

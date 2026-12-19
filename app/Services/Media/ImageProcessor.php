@@ -9,8 +9,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Exceptions\DecoderException;
 use Intervention\Image\ImageManager;
 use InvalidArgumentException;
+use Throwable;
 
 class ImageProcessor
 {
@@ -37,7 +39,13 @@ class ImageProcessor
         $this->assertWithinPixelLimit((int) $imageInfo[0], (int) $imageInfo[1]);
 
         $manager = new ImageManager(new Driver);
-        $image = $manager->read($upload->getRealPath());
+        try {
+            $image = $manager->read($upload->getRealPath());
+        } catch (DecoderException $exception) {
+            throw new InvalidArgumentException(__('Berkas gambar tidak valid.'), previous: $exception);
+        }
+        $sourceWidth = $image->width();
+        $sourceHeight = $image->height();
         $image->scaleDown(
             width: (int) config('telufound.media.max_dimension'),
             height: (int) config('telufound.media.max_dimension'),
@@ -45,7 +53,7 @@ class ImageProcessor
 
         $quality = (int) config('telufound.media.quality');
         $sanitizedBinary = (string) $image->toWebp($quality, true);
-        $publicBinary = $this->redactor->redact($sanitizedBinary, $redactions, (int) $imageInfo[0], (int) $imageInfo[1]);
+        $publicBinary = $this->redactor->redact($sanitizedBinary, $redactions, $sourceWidth, $sourceHeight);
         $publicBinary = $this->watermarker->apply($publicBinary);
 
         $thumbnail = $manager->read($publicBinary);
@@ -59,8 +67,15 @@ class ImageProcessor
         $publicPath = "items/public/{$uuid}.webp";
         $thumbnailPath = "items/thumbnails/{$uuid}.webp";
 
-        Storage::disk('public')->put($publicPath, $publicBinary);
-        Storage::disk('public')->put($thumbnailPath, $thumbnailBinary);
+        $disk = Storage::disk('public');
+        try {
+            if (! $disk->put($publicPath, $publicBinary) || ! $disk->put($thumbnailPath, $thumbnailBinary)) {
+                throw new InvalidArgumentException(__('Foto gagal disimpan. Silakan coba lagi.'));
+            }
+        } catch (Throwable $exception) {
+            $disk->delete([$publicPath, $thumbnailPath]);
+            throw $exception;
+        }
 
         return [
             'public_path' => $publicPath,

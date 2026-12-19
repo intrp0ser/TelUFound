@@ -34,7 +34,7 @@ class UserController extends Controller
 
     public function update(UpdateUserStatusRequest $request, User $user): RedirectResponse
     {
-        abort_if($user->id === $request->user()->id && ! $request->boolean('is_active'), 422, __('Anda tidak dapat menonaktifkan akun sendiri.'));
+        abort_if($user->id === $request->user()->id && ! $request->boolean('is_active'), 422, __('Anda tidak dapat menonaktifkan akun Anda sendiri.'));
         $isActive = $request->boolean('is_active');
         $user->update(['is_active' => $isActive]);
 

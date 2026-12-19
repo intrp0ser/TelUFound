@@ -55,7 +55,6 @@ class AuthController extends Controller
         $user = User::query()->create([
             'name' => $data['name'],
             'email' => strtolower($data['email']),
-            'phone' => $data['phone'] ?? null,
             'instagram_username' => $data['instagram_username'] ?? null,
             'line_id' => $data['line_id'] ?? null,
             'password' => Hash::make($data['password']),
@@ -74,6 +73,6 @@ class AuthController extends Controller
         request()->session()->invalidate();
         request()->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', __('Anda telah keluar dari akun.'));
+        return redirect()->route('login')->with('status', __('Anda telah keluar dari akun.'));
     }
 }

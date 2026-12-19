@@ -1,45 +1,45 @@
 # Panduan Pengguna TelUFound
 
-Panduan ini menjelaskan penggunaan forum lost & found TelUFound dari sisi pengguna dan administrator. Aplikasi berbahasa Indonesia dan dirancang mobile-first. Tidak ada proses klaim: pencari barang menghubungi kontak Instagram/Line yang tertera di laporan.
+Panduan ini menjelaskan penggunaan forum lost & found TelUFound dari sisi pengguna dan administrator. Aplikasi tersedia dalam bahasa Indonesia dan Inggris serta dirancang mobile-first. Semua halaman konten hanya dapat diakses setelah masuk dengan akun kampus yang emailnya sudah diverifikasi. Pencari barang menghubungi kontak Instagram/Line yang tertera di laporan.
 
 ## 1. Masuk dan Registrasi
 
 ### Registrasi
 
 1. Buka **Daftar**.
-2. Isi nama, email kampus, nomor telepon (opsional), username Instagram/Line (opsional), dan kata sandi minimal 8 karakter.
+2. Isi nama, email kampus, minimal salah satu dari username Instagram/Line, dan kata sandi minimal 8 karakter.
 3. Email wajib memakai domain:
    - `student.telkomuniversity.ac.id`
    - `telkomuniversity.ac.id`
 4. Setelah berhasil, sistem mengirim tautan verifikasi ke email kampus. Buka tautan tersebut untuk mengaktifkan akses penuh.
 
-Username Instagram/Line **tampil publik** di setiap laporan Anda agar pencari dapat menghubungi langsung. Isi tanpa tanda `@`; nilainya dapat diubah dari dashboard. Nomor telepon tidak ditampilkan di halaman publik.
+Minimal salah satu dari Instagram atau Line wajib diisi. Username Instagram/Line **tampil publik** di setiap laporan Anda agar pencari dapat menghubungi langsung. Isi tanpa tanda `@`; nilainya dapat diubah dari dashboard. Email tidak ditampilkan di halaman publik.
 
 Jika email ditolak, pastikan domain benar dan belum pernah terdaftar.
 
-### Login
+### Masuk
 
 1. Buka **Masuk**.
 2. Masukkan email dan kata sandi.
 3. Akun nonaktif akan ditolak dan mendapat pesan bahwa akun sedang dinonaktifkan. Akun yang belum memverifikasi email akan diarahkan ke halaman verifikasi.
 
-### Logout
+### Keluar
 
-Buka menu nama pengguna di kanan atas → **Keluar**.
+Di desktop, buka menu nama pengguna di kanan atas. Di seluler, buka tombol **Menu**. Lalu pilih **Keluar**.
 
 ### Tema dan Bahasa
 
-- Tombol ikon matahari/bulan di header mengubah mode **terang/gelap**. Preferensi disimpan di browser, jadi tetap berlaku saat halaman dibuka kembali.
-- Tombol **ID / EN** di header (atau di menu seluler) mengubah bahasa antarmuka. Setelah bahasa dipilih, halaman utama dimuat ulang dengan bahasa tersebut.
+- Tombol ikon matahari/bulan di header (desktop) atau di menu **Menu** (seluler) mengubah mode **terang/gelap**. Preferensi disimpan di browser, jadi tetap berlaku saat halaman dibuka kembali.
+- Tombol **ID / EN** di header (desktop) atau di menu **Menu** (seluler) mengubah bahasa antarmuka. Setelah bahasa dipilih, halaman utama dimuat ulang dengan bahasa tersebut.
 - Bahasa Inggris hanya mengubah teks antarmuka. Judul dan deskripsi laporan pengguna tetap dalam bahasa aslinya.
-- Tema gelap menyesuaikan warna permukaan, teks, form, badge, dan panel admin tanpa mengubah data apa pun.
+- Tema gelap menyesuaikan warna permukaan, teks, formulir, badge, dan panel admin tanpa mengubah data apa pun.
 
 ## 2. Membuat Laporan
 
 1. Tekan **Buat laporan** atau **Lapor**.
 2. Pilih tipe:
-   - **Hilang** — barang Anda hilang.
-   - **Temuan** — Anda menemukan barang.
+   - **Hilang**: barang Anda hilang.
+   - **Temuan**: Anda menemukan barang.
 3. Isi data:
    - Judul yang deskriptif.
    - Kategori: Dompet/Tas, Kartu Identitas, Elektronik, Kunci, Pakaian, Buku/Alat Tulis, atau Lainnya.
@@ -54,14 +54,14 @@ Pastikan username Instagram/Line sudah diisi di dashboard. Kontak tersebut tampi
 
 ### Menyensor Area Sensitif
 
-Di bawah input foto, editor canvas akan menampilkan preview setiap foto:
+Di bawah kolom foto, editor kanvas akan menampilkan pratinjau setiap foto:
 
 - Tarik kotak pada nama, NIM, nomor kartu, atau wajah.
 - Gunakan **Sensor seluruh foto** jika perlu menutup semua area.
-- Gunakan **Hapus area** untuk mengulang.
-- Daftar area dan tombol hapus tersedia di bawah canvas.
+- Gunakan **Hapus area** untuk menghapus semua kotak sensor.
+- Daftar area dan tombol hapus tersedia di bawah kanvas.
 
-Untuk kategori **Kartu Identitas**, minimal satu area sensor wajib ada. Tombol submit akan menolak pengiriman jika belum ada sensor.
+Untuk kategori **Kartu Identitas**, minimal satu area sensor wajib ada. Sistem akan menolak pengiriman jika belum ada sensor.
 
 Setelah dikirim, server akan:
 
@@ -89,11 +89,11 @@ Status laporan: **Aktif**, **Selesai** (barang sudah kembali), atau **Ditutup**.
 4. Urutkan berdasarkan terbaru, terlama, atau judul.
 5. Klik kartu untuk membuka detail.
 
-Halaman detail menampilkan foto publik, deskripsi, lokasi, waktu, status, kandidat barang mirip ("Mungkin cocok dengan..."), serta kontak Instagram/Line pelapor.
+Halaman detail menampilkan foto publik, deskripsi, lokasi, waktu, status, kandidat barang mirip (**Mungkin cocok dengan**), serta kontak Instagram/Line pelapor.
 
 ## 4. Menghubungi Pelapor atau Penemu
 
-TelUFound adalah forum kontak langsung. Tidak ada tombol ajukan klaim, bukti kepemilikan, atau keputusan penemu.
+TelUFound adalah forum kontak langsung. Kontak pelapor atau penemu tertera di halaman laporan.
 
 1. Buka detail laporan yang cocok.
 2. Lihat kartu **Hubungi pelapor** (laporan hilang) atau **Hubungi penemu** (laporan temuan).
@@ -102,7 +102,7 @@ TelUFound adalah forum kontak langsung. Tidak ada tombol ajukan klaim, bukti kep
 
 Aturan dan etika:
 
-- Anda tidak perlu mengajukan klaim; kontak sudah terlihat oleh semua pengunjung.
+- Kontak sudah terlihat oleh semua pengguna yang masuk.
 - Jika kontak sosial pelapor kosong, gunakan prosedur keamanan kampus atau tunggu pelapor melengkapi profilnya.
 - Verifikasi identitas dan ciri barang sebelum bertemu.
 - Bertemu di area kampus yang ramai pada jam layanan.
@@ -113,9 +113,9 @@ Aturan dan etika:
 
 Dashboard berisi:
 
-- Ringkasan jumlah laporan, laporan aktif, laporan selesai, dan kelengkapan kontak sosial.
-- **Laporan saya** — lihat, edit, tandai selesai, atau tutup laporan.
-- **Kontak sosial** — isi atau ubah username Instagram, Line, dan nomor telepon.
+- Ringkasan jumlah laporan, laporan aktif, dan laporan selesai.
+- **Laporan saya**: lihat, edit, tandai selesai, atau tutup laporan.
+- **Kontak sosial**: isi atau ubah username Instagram dan Line (minimal salah satu wajib diisi).
 - Notifikasi terbaru.
 
 Laporan yang sudah selesai/ditutup tidak tampil sebagai laporan aktif. Laporan yang diedit tetap mempertahankan foto lama; foto baru dapat ditambahkan hingga total tiga.
@@ -126,18 +126,18 @@ Ikon lonceng di header menampilkan jumlah notifikasi belum dibaca.
 
 Jenis notifikasi:
 
-- **Ada kandidat barang yang mirip** — beserta persentase kemiripan.
+- **Ada kandidat barang yang mirip**: beserta persentase kemiripan.
 
 Klik notifikasi untuk membuka laporan kandidat. Gunakan **Tandai semua dibaca** di halaman notifikasi untuk membersihkan badge.
 
 ## 7. Melaporkan Penyalahgunaan
 
 1. Buka detail laporan milik orang lain.
-2. Buka bagian **Laporkan laporan ini**.
+2. Buka bagian **Laporkan konten ini**.
 3. Pilih alasan dan tulis detail.
-4. Kirim. Admin akan meninjaunya di panel moderasi.
+4. Kirim. Admin akan memeriksanya di panel moderasi.
 
-Anda tidak dapat melaporkan laporan sendiri.
+Anda tidak dapat melaporkan barang milik Anda sendiri.
 
 ## 8. Panel Admin
 
@@ -161,7 +161,7 @@ Menu **Laporan**: cari laporan, filter visibilitas/tipe, lalu:
 
 ### Pengguna
 
-Menu **Pengguna**: cari nama/email, lalu aktifkan atau nonaktifkan akun. Admin tidak dapat menonaktifkan akunnya sendiri. Akun nonaktif tidak bisa login, membuat laporan, atau mengubah profil.
+Menu **Pengguna**: cari nama/email, lalu aktifkan atau nonaktifkan akun. Admin tidak dapat menonaktifkan akunnya sendiri. Akun nonaktif tidak dapat masuk, membuat laporan, atau mengubah profil.
 
 ### Moderasi Komunitas
 
@@ -169,23 +169,20 @@ Menu **Moderasi**: tinjau laporan penyalahgunaan, ubah status menjadi `terbuka`,
 
 ## 9. Pertanyaan Umum
 
-**Foto saya tidak muncul setelah upload.**
-Pastikan `php artisan storage:link` sudah dijalankan dan `npm run build` sudah dijalankan. Cek juga `APP_URL`.
+**Foto saya tidak muncul setelah diunggah.**
+Pastikan `php artisan storage:link` dan `npm run build` sudah dijalankan. Cek juga `APP_URL`.
 
-**Upload foto 3–5 MB gagal, padahal batas aplikasi 5 MB.**
-Jalankan server dengan `composer run serve`, bukan `php artisan serve` biasa. Script tersebut menaikkan batas PHP `upload_max_filesize` ke 6 MB dan `post_max_size` ke 20 MB. Untuk Apache/PHP-FPM, gunakan nilai yang sama dari `public/.user.ini`.
+**Unggah foto 3–5 MB gagal, padahal batas aplikasi 5 MB.**
+Jalankan server dengan `composer run serve`, bukan `php artisan serve` biasa. Skrip tersebut menaikkan batas PHP `upload_max_filesize` ke 6 MB dan `post_max_size` ke 20 MB. Untuk Apache/PHP-FPM, gunakan nilai yang sama dari `public/.user.ini`.
 
 **Kandidat barang mirip tidak muncul.**
-Pastikan `php artisan queue:work` berjalan. Pencocokan juga membutuhkan kategori dan lokasi yang sama serta rentang waktu ±45 hari.
+Pastikan `php artisan queue:work` berjalan. Laporan harus berasal dari pengguna berbeda, berjenis berlawanan, berkategori sama, aktif, dan berselisih maksimal 45 hari. Bila lokasi berbeda, foto harus memiliki skor kemiripan visual minimal 0,85 sesuai konfigurasi bawaan.
 
 **Bagaimana mengubah kontak Instagram/Line?**
 Buka **Dashboard** → **Kontak sosial**, isi username tanpa tanda `@`, lalu simpan. Perubahan langsung tampil di laporan Anda.
 
 **Kontak Instagram/Line tidak muncul di laporan.**
 Pengguna tersebut belum mengisi kontak sosial. Gunakan prosedur keamanan kampus atau minta yang bersangkutan melengkapi profilnya.
-
-**Apakah ada proses klaim atau verifikasi kepemilikan?**
-Tidak. TelUFound hanya mempertemukan laporan. Pencari dan pemilik barang bertanggung jawab memverifikasi ciri barang serta identitas pihak lain sebelum bertemu.
 
 **Email kampus saya ditolak.**
 Pastikan domain persis `student.telkomuniversity.ac.id` atau `telkomuniversity.ac.id`. Server juga memeriksa DNS email.

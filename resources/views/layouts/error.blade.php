@@ -4,13 +4,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" id="theme-color" content="{{ $isDark ? '#161513' : '#f7f4ee' }}">
+    <meta name="theme-color" id="theme-color" content="{{ $isDark ? '#101522' : '#f6f7fa' }}">
     <title>@yield('title', __('Terjadi kesalahan')) · TelUFound</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="/favicon.png">
-    <link rel="preload" href="/fonts/instrument-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/newsreader-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
     <script src="/theme-init.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

@@ -26,7 +26,6 @@ class ImageProcessorTest extends TestCase
 
         Storage::disk('public')->assertExists($result['public_path']);
         Storage::disk('public')->assertExists($result['thumbnail_path']);
-        $this->assertArrayNotHasKey('private_path', $result);
         $this->assertSame([], Storage::disk('local')->allFiles());
 
         $this->assertMatchesRegularExpression('#^items/public/[0-9a-f-]{36}\.webp$#', $result['public_path']);

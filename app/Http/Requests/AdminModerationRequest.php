@@ -25,8 +25,8 @@ class AdminModerationRequest extends FormRequest
     {
         return [
             'note' => ['nullable', 'string', 'max:2000'],
-            'is_hidden' => ['nullable', 'boolean'],
-            'status' => ['nullable', 'in:terbuka,ditangani,selesai'],
+            'is_hidden' => [$this->routeIs('admin.items.update') ? 'required' : 'nullable', 'boolean'],
+            'status' => [$this->routeIs('admin.reports.update') ? 'required' : 'nullable', 'in:terbuka,ditangani,selesai'],
         ];
     }
 }

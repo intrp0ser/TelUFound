@@ -19,9 +19,19 @@ class UpdateContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['nullable', 'string', 'max:32', 'regex:/^[0-9+() .-]+$/'],
-            'instagram_username' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9._]+$/'],
-            'line_id' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9._@-]+$/'],
+            'instagram_username' => ['nullable', 'required_without:line_id', 'string', 'max:30', 'regex:/^[A-Za-z0-9._]+$/'],
+            'line_id' => ['nullable', 'required_without:instagram_username', 'string', 'max:32', 'regex:/^[A-Za-z0-9._@-]+$/'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'instagram_username.required_without' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
+            'line_id.required_without' => __('Isi minimal salah satu media sosial: Instagram atau Line.'),
         ];
     }
 

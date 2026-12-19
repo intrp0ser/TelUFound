@@ -30,8 +30,8 @@ class ImageRedactor
         foreach ($boxes as $box) {
             $x = max(0, (int) floor(((float) $box['x']) * $scaleX));
             $y = max(0, (int) floor(((float) $box['y']) * $scaleY));
-            $width = min(imagesx($image) - $x, max(1, (int) ceil(((float) $box['width']) * $scaleX)));
-            $height = min(imagesy($image) - $y, max(1, (int) ceil(((float) $box['height']) * $scaleY)));
+            $width = min(imagesx($image) - $x, max(1, (int) ceil(((float) $box['x'] + (float) $box['width']) * $scaleX) - $x));
+            $height = min(imagesy($image) - $y, max(1, (int) ceil(((float) $box['y'] + (float) $box['height']) * $scaleY) - $y));
 
             if ($width > 0 && $height > 0) {
                 $this->pixelate($image, $x, $y, $width, $height);

@@ -1,54 +1,51 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', __('Dashboard'))
 
 @section('content')
     @php
         $activeCount = $items->where('status', \App\Enums\ItemStatus::Active)->count();
         $completedCount = $items->where('status', \App\Enums\ItemStatus::Completed)->count();
-        $socialCount = (auth()->user()->instagram_username ? 1 : 0) + (auth()->user()->line_id ? 1 : 0);
     @endphp
 
-    <section class="border-b border-line">
-        <div class="container-page py-10 sm:py-12">
+    <section class="page-head border-b border-line">
+        <div class="container-page py-7 sm:py-9">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p class="eyebrow">{{ __('Akun saya') }}</p>
-                    <h1 class="mt-1 text-3xl leading-tight sm:text-4xl">Dashboard</h1>
+                    <p class="eyebrow"><x-icon name="pin" class="size-4" /> {{ __('Dashboard') }}</p>
+                    <h1 class="mt-1 text-3xl leading-tight sm:text-4xl">{{ __('Halo, :name!', ['name' => auth()->user()->name]) }}</h1>
                     <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
                         {{ __('Ringkasan laporan, kontak sosial, dan notifikasi Anda di satu tempat.') }}
                     </p>
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('items.create') }}" class="btn-primary">{{ __('Buat laporan') }}</a>
-                    <a href="{{ route('items.index') }}" class="btn-secondary">{{ __('Cari barang') }}</a>
+                    <a href="{{ route('items.create') }}" class="btn-primary"><x-icon name="plus" class="size-4" /> {{ __('Buat laporan') }}</a>
+                    <a href="{{ route('items.index') }}" class="btn-secondary"><x-icon name="search" class="size-4" /> {{ __('Cari barang') }}</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="container-page py-10 sm:py-12">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="card p-5">
-                <p class="text-xs text-faint">{{ __('Laporan saya') }}</p>
-                <p class="mt-1 text-3xl font-medium tabular">{{ $items->count() }}</p>
-                <a href="#laporan-saya" class="mt-2 inline-flex min-h-9 items-center text-xs font-medium text-accent hover:text-accent-strong">{{ __('Lihat daftar') }}</a>
+    <section class="container-page py-7 sm:py-9">
+        <div class="report-counts grid grid-cols-3 gap-2 sm:gap-5">
+            <div class="card flex flex-col p-3 sm:p-5">
+                <span class="count-icon"><x-icon name="tag" /></span>
+                <p class="min-h-8 text-[11px] font-semibold leading-snug text-muted sm:min-h-0 sm:text-sm">{{ __('Laporan saya') }}</p>
+                <p class="mt-1 font-display text-2xl font-bold leading-none tabular sm:text-4xl">{{ $items->count() }}</p>
+                <a href="#laporan-saya" class="mt-2 hidden text-xs font-medium text-accent hover:text-accent-strong sm:inline-flex sm:min-h-9 sm:items-center">{{ __('Lihat daftar') }}</a>
             </div>
-            <div class="card p-5">
-                <p class="text-xs text-faint">{{ __('Masih aktif') }}</p>
-                <p class="mt-1 text-3xl font-medium tabular">{{ $activeCount }}</p>
-                <p class="mt-2 text-xs leading-relaxed text-faint">{{ __('Tampil di papan forum sampai ditandai selesai.') }}</p>
+            <div class="card flex flex-col p-3 sm:p-5">
+                <span class="count-icon"><x-icon name="search" /></span>
+                <p class="min-h-8 text-[11px] font-semibold leading-snug text-muted sm:min-h-0 sm:text-sm">{{ __('Masih aktif') }}</p>
+                <p class="mt-1 font-display text-2xl font-bold leading-none tabular sm:text-4xl">{{ $activeCount }}</p>
+                <p class="mt-2 hidden text-xs leading-relaxed text-faint sm:block">{{ __('Tampil di papan forum sampai ditandai selesai.') }}</p>
             </div>
-            <div class="card p-5">
-                <p class="text-xs text-faint">{{ __('Sudah selesai') }}</p>
-                <p class="mt-1 text-3xl font-medium tabular">{{ $completedCount }}</p>
-                <p class="mt-2 text-xs leading-relaxed text-faint">{{ __('Laporan yang barangnya sudah kembali.') }}</p>
-            </div>
-            <div class="card p-5">
-                <p class="text-xs text-faint">{{ __('Kontak sosial') }}</p>
-                <p class="mt-1 text-3xl font-medium tabular">{{ $socialCount }}<span class="text-base font-normal text-faint">/2</span></p>
-                <a href="#kontak-sosial" class="mt-2 inline-flex min-h-9 items-center text-xs font-medium text-accent hover:text-accent-strong">{{ $socialCount === 2 ? __('Sudah lengkap') : __('Lengkapi kontak') }}</a>
+            <div class="card flex flex-col p-3 sm:p-5">
+                <span class="count-icon"><x-icon name="check" /></span>
+                <p class="min-h-8 text-[11px] font-semibold leading-snug text-muted sm:min-h-0 sm:text-sm">{{ __('Sudah selesai') }}</p>
+                <p class="mt-1 font-display text-2xl font-bold leading-none tabular sm:text-4xl">{{ $completedCount }}</p>
+                <p class="mt-2 hidden text-xs leading-relaxed text-faint sm:block">{{ __('Laporan yang barangnya sudah kembali.') }}</p>
             </div>
         </div>
 
@@ -151,7 +148,7 @@
                     <p class="eyebrow">{{ __('Kontak sosial') }}</p>
                     <h2 class="mt-1 text-xl sm:text-2xl">Instagram &amp; Line</h2>
                     <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">
-                        {{ __('Username ini tampil publik di setiap laporan Anda. Pencari atau pemilik barang dapat menghubungi langsung tanpa proses klaim. Isi tanpa tanda @.') }}
+                        {{ __('Username ini tampil publik di setiap laporan Anda. Pencari atau pemilik barang dapat menghubungi langsung. Isi tanpa tanda @.') }}
                     </p>
                 </div>
 
@@ -175,13 +172,7 @@
                         @enderror
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <label for="phone" class="label">{{ __('Nomor telepon') }} <span class="font-normal text-faint">({{ __('opsional') }})</span></label>
-                        <input id="phone" name="phone" type="tel" class="field" value="{{ old('phone', auth()->user()->phone) }}" maxlength="32" placeholder="0812 3456 7890">
-                        @error('phone')
-                            <p class="error">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    <p class="hint sm:col-span-2">{{ __('Isi minimal salah satu media sosial: Instagram atau Line.') }}</p>
 
                     <div class="sm:col-span-2">
                         <button type="submit" class="btn-primary">{{ __('Simpan kontak') }}</button>

@@ -26,7 +26,6 @@ return new class extends Migration
             $table->string('location_detail', 255)->nullable();
             $table->timestamp('occurred_at')->index();
             $table->text('storage_location')->nullable();
-            $table->string('verification_question', 255)->nullable();
             $table->boolean('is_hidden')->default(false)->index();
             $table->timestamp('closed_at')->nullable();
             $table->timestamps();

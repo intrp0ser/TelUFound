@@ -13,7 +13,7 @@
 
     <div class="border-b border-line">
         <div class="container-page py-3">
-            <nav aria-label="Breadcrumb">
+            <nav aria-label="{{ __('Jejak navigasi') }}">
                 <ol class="flex flex-wrap items-center gap-2 text-xs text-faint">
                     <li><a href="{{ route('home') }}" class="hover:text-ink">{{ __('Beranda') }}</a></li>
                     <li aria-hidden="true">/</li>
@@ -35,13 +35,13 @@
         <div class="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
             <div>
                 <div data-gallery>
-                    <div class="overflow-hidden rounded-xl border border-line bg-raised">
+                    <div class="overflow-hidden rounded-2xl border border-line bg-raised">
                         @if ($mainImage)
                             <img
                                 data-gallery-main
                                 src="{{ Storage::disk('public')->url($mainImage->public_path) }}"
                                 alt="{{ __('Foto :title', ['title' => $item->title]) }}"
-                                class="aspect-[4/3] w-full object-cover"
+                                class="aspect-[4/3] w-full object-contain"
                             >
                         @else
                             <div class="flex aspect-[4/3] flex-col items-center justify-center gap-3 text-muted">
@@ -89,19 +89,19 @@
 
                 <h1 class="mt-4 text-3xl leading-tight sm:text-4xl">{{ $item->title }}</h1>
 
-                <p class="mt-3 text-sm text-faint">
-                    {{ $item->category->label() }}
-                    <span aria-hidden="true">·</span>
-                    {{ $item->location }}
-                    <span aria-hidden="true">·</span>
-                    {{ $item->occurred_at?->translatedFormat('j M Y') }}
-                </p>
+                <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="tag" class="size-4" /> {{ $item->category->label() }}</span>
+                    <span class="inline-flex items-center gap-1.5"><x-icon name="pin" class="size-4 text-accent" /> {{ $item->location }}</span>
+                    <time class="inline-flex items-center gap-1.5" datetime="{{ $item->occurred_at?->toDateString() }}">
+                        <x-icon name="calendar" class="size-4" /> {{ $item->occurred_at?->translatedFormat('j M Y') }}
+                    </time>
+                </div>
 
                 <p class="rich-text mt-5">{{ $item->description }}</p>
 
-                <div class="mt-6 rounded-xl border border-line bg-surface p-5">
-                    <p class="text-xs font-medium text-accent">{{ $contactLabel }}</p>
-                    <p class="mt-2 font-medium text-ink">{{ $item->user->name }}</p>
+                <div class="card mt-6 p-5">
+                    <p class="eyebrow"><x-icon name="mail" class="size-4" /> {{ $contactLabel }}</p>
+                    <p class="mt-2 text-lg font-semibold text-ink">{{ $item->user->name }}</p>
 
                     <div class="mt-3 space-y-1.5 text-sm">
                         @if ($item->user->instagram_username)
@@ -121,11 +121,11 @@
                         @endif
                     </div>
 
-                    <p class="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-faint">{{ __('Hubungi langsung pemilik laporan melalui Instagram/Line. TelUFound tidak memiliki proses klaim atau verifikasi kepemilikan.') }}</p>
+                    <p class="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-faint">{{ __('Hubungi langsung pemilik laporan melalui Instagram/Line.') }}</p>
                 </div>
 
                 @if ($canManage && $isOpen)
-                    <div class="mt-6 rounded-xl border border-line bg-surface p-5">
+                    <div class="card mt-6 p-5">
                         <p class="text-sm font-medium">{{ __('Kelola laporan') }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @can('update', $item)
@@ -230,9 +230,9 @@
             <aside class="space-y-6">
                 <div class="card p-5">
                     <p class="eyebrow">{{ __('Privasi foto') }}</p>
-                    <h2 class="mt-1 text-xl">{{ __('Kenapa ada area yang diblur?') }}</h2>
+                    <h2 class="mt-1 text-xl">{{ __('Kenapa ada area yang disensor?') }}</h2>
                     <p class="mt-3 text-sm leading-relaxed text-muted">
-                        {{ __('Foto barang sering memuat nama, NIM, nomor kartu, atau wajah. Area tersebut diblur pada versi publik, dan versi tanpa sensor tidak disimpan oleh sistem.') }}
+                        {{ __('Foto barang sering memuat nama, NIM, nomor kartu, atau wajah. Area tersebut disensor pada versi publik, dan versi tanpa sensor tidak disimpan oleh sistem.') }}
                     </p>
                     <a href="{{ route('about') }}" class="mt-4 inline-flex min-h-9 items-center text-sm font-medium text-accent hover:text-accent-strong">{{ __('Selengkapnya di halaman Tentang') }}</a>
                 </div>
@@ -240,7 +240,7 @@
                 @auth
                     @if (auth()->id() !== $item->user_id)
                         <details class="card p-5">
-                            <summary class="cursor-pointer text-sm font-medium text-ink">{{ __('Laporkan laporan ini') }}</summary>
+                            <summary class="cursor-pointer text-sm font-medium text-ink">{{ __('Laporkan konten ini') }}</summary>
                             <p class="mt-2 text-xs leading-relaxed text-faint">{{ __('Gunakan formulir ini jika laporan berisi informasi palsu, foto tidak pantas, atau indikasi penyalahgunaan.') }}</p>
 
                             <form method="POST" action="{{ route('reports.store', $item) }}" class="mt-4">
@@ -275,7 +275,7 @@
                 @else
                     <div class="card p-5">
                         <p class="text-sm font-medium">{{ __('Kontak sosial terbuka') }}</p>
-                        <p class="mt-2 text-sm leading-relaxed text-muted">{{ __('Instagram/Line pelapor sudah tertera di halaman ini. Tidak ada proses klaim; Anda dapat menghubungi langsung.') }}</p>
+                        <p class="mt-2 text-sm leading-relaxed text-muted">{{ __('Instagram/Line pelapor sudah tertera di halaman ini. Anda dapat menghubungi langsung.') }}</p>
                         <a href="{{ route('register') }}" class="btn-secondary mt-4">{{ __('Buat akun kampus') }}</a>
                     </div>
                 @endauth

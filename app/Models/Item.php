@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class Item extends Model
 {
@@ -58,6 +59,21 @@ class Item extends Model
         return $this->hasMany(ItemMatch::class, 'source_item_id');
     }
 
+    public function removeMatches(): void
+    {
+        ItemMatch::query()
+            ->where('source_item_id', $this->id)
+            ->orWhere('candidate_item_id', $this->id)
+            ->delete();
+    }
+
+    public function scopeMatchable(Builder $query): Builder
+    {
+        return $query->visible()
+            ->where('status', ItemStatus::Active->value)
+            ->whereHas('user', fn (Builder $users) => $users->where('is_active', true));
+    }
+
     public function scopeVisible(Builder $query): Builder
     {
         return $query->where('is_hidden', false);
@@ -70,26 +86,38 @@ class Item extends Model
      */
     public function scopeFilter(Builder $query, array $filters): Builder
     {
-        return $query
-            ->when($filters['q'] ?? null, fn (Builder $items, string $term): Builder => $items->where(function (Builder $search) use ($term): void {
-                $search->where('title', 'like', "%{$term}%")
-                    ->orWhere('description', 'like', "%{$term}%")
-                    ->orWhere('primary_color', 'like', "%{$term}%");
-            }))
-            ->when($filters['category'] ?? null, fn (Builder $items, string $category): Builder => $items->where('category', $category))
-            ->when($filters['location'] ?? null, fn (Builder $items, string $location): Builder => $items->where('location', $location))
-            ->when($filters['type'] ?? null, fn (Builder $items, string $type): Builder => $items->where('type', $type))
-            ->when($filters['status'] ?? null, fn (Builder $items, string $status): Builder => $items->where('status', $status))
-            ->when($filters['from'] ?? null, fn (Builder $items, string $date): Builder => $items->whereDate('occurred_at', '>=', $date))
-            ->when($filters['until'] ?? null, fn (Builder $items, string $date): Builder => $items->whereDate('occurred_at', '<=', $date));
+        $terms = preg_split('/\s+/u', trim($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+        foreach (array_unique($terms ?: []) as $term) {
+            $pattern = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $query->where(function (Builder $search) use ($pattern): void {
+                foreach (['title', 'description', 'primary_color', 'location', 'location_detail'] as $column) {
+                    $search->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$pattern]);
+                }
+            });
+        }
+
+        foreach (['category', 'location', 'type', 'status'] as $column) {
+            if (isset($filters[$column]) && $filters[$column] !== '') {
+                $query->where($column, $filters[$column]);
+            }
+        }
+
+        if (! empty($filters['from'])) {
+            $query->where('occurred_at', '>=', Carbon::parse($filters['from'])->startOfDay());
+        }
+        if (! empty($filters['until'])) {
+            $query->where('occurred_at', '<', Carbon::parse($filters['until'])->addDay()->startOfDay());
+        }
+
+        return $query;
     }
 
     public function scopeLatestFirst(Builder $query, string $sort = 'terbaru'): Builder
     {
         return match ($sort) {
-            'terlama' => $query->orderBy('occurred_at'),
-            'judul' => $query->orderBy('title'),
-            default => $query->latest('occurred_at'),
+            'terlama' => $query->orderBy('occurred_at')->orderBy('id'),
+            'judul' => $query->orderBy('title')->orderBy('id'),
+            default => $query->latest('occurred_at')->orderByDesc('id'),
         };
     }
 }

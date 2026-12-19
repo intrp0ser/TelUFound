@@ -53,9 +53,6 @@
                                         <div class="min-w-0">
                                             <p class="truncate font-medium">{{ $user->name }}</p>
                                             <p class="truncate text-xs text-faint">{{ $user->email }}</p>
-                                            @if ($user->phone)
-                                                <p class="mt-0.5 text-xs text-faint">{{ $user->phone }}</p>
-                                            @endif
                                         </div>
                                     </div>
                                 </td>

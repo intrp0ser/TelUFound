@@ -27,7 +27,6 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->numerify('08##########'),
             'role' => 'user',
             'is_active' => true,
             'email_verified_at' => now(),

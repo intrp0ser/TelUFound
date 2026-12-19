@@ -6,6 +6,7 @@ namespace App\Http\Requests;
 
 use App\Enums\Category;
 use App\Enums\ItemType;
+use App\Services\Media\RedactionCoverage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,8 @@ class StoreItemRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isFound = ($this->route('item')?->type->value ?? $this->input('type')) === ItemType::Found->value;
+
         return [
             'type' => ['required', Rule::enum(ItemType::class)],
             'category' => ['required', Rule::enum(Category::class)],
@@ -37,11 +40,12 @@ class StoreItemRequest extends FormRequest
             'location' => ['required', Rule::in(config('telufound.locations'))],
             'location_detail' => ['nullable', 'string', 'max:255'],
             'occurred_at' => ['required', 'date', 'before_or_equal:now'],
-            'storage_location' => [Rule::requiredIf($this->input('type') === ItemType::Found->value), 'nullable', 'string', 'max:2000'],
+            'storage_location' => [Rule::excludeIf(! $isFound), 'required', 'string', 'max:2000'],
             'images' => ['required', 'array', 'min:1', 'max:'.config('telufound.media.max_files')],
             'images.*' => ['file', 'max:'.(int) (config('telufound.media.max_bytes') / 1024)],
             'redactions' => ['nullable', 'array', 'max:'.config('telufound.media.max_files')],
             'redactions.*' => ['array', 'max:'.config('telufound.media.max_redactions_per_image')],
+            'redactions.*.*' => ['array:x,y,width,height'],
             'redactions.*.*.x' => ['required', 'numeric', 'min:0'],
             'redactions.*.*.y' => ['required', 'numeric', 'min:0'],
             'redactions.*.*.width' => ['required', 'numeric', 'gt:0'],
@@ -55,7 +59,9 @@ class StoreItemRequest extends FormRequest
 
         if (is_string($rawRedactions) && $rawRedactions !== '') {
             $decoded = json_decode($rawRedactions, true);
-            $this->merge(['redactions' => is_array($decoded) ? $decoded : []]);
+            if (is_array($decoded)) {
+                $this->merge(['redactions' => $decoded]);
+            }
         }
     }
 
@@ -66,6 +72,7 @@ class StoreItemRequest extends FormRequest
     {
         return [
             'images.*' => __('Foto gagal diunggah. Pastikan ukuran maksimal 5 MB dan batas PHP upload_max_filesize minimal 6 MB.'),
+            'redactions.array' => __('Data area sensor tidak valid. Periksa kembali foto.'),
             'redactions.max' => __('Terlalu banyak kelompok area sensor.'),
             'redactions.*.max' => __('Maksimal :max area sensor per foto.', [
                 'max' => (int) config('telufound.media.max_redactions_per_image'),
@@ -82,7 +89,7 @@ class StoreItemRequest extends FormRequest
 
     protected function validateIdentityCardRedactions(Validator $validator): void
     {
-        if ($this->input('category') !== Category::IdentityCard->value) {
+        if ($validator->errors()->isNotEmpty() || $this->input('category') !== Category::IdentityCard->value) {
             return;
         }
 
@@ -116,37 +123,16 @@ class StoreItemRequest extends FormRequest
                 continue;
             }
 
-            $boxes = $redactions[$index] ?? [];
-            if (! is_array($boxes)) {
-                $validator->errors()->add("redactions.{$index}", __('Area sensor tidak valid.'));
-
-                continue;
-            }
-
             [$width, $height] = $dimensions;
-            $covered = 0.0;
-            $valid = true;
-
-            foreach ($boxes as $box) {
-                if (! is_array($box)) {
-                    $valid = false;
-                    break;
+            if ($dimensions[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+                $orientation = @exif_read_data($image->getRealPath(), 'IFD0')['Orientation'] ?? 1;
+                if (in_array($orientation, [5, 6, 7, 8], true)) {
+                    [$width, $height] = [$height, $width];
                 }
-
-                $x = (float) ($box['x'] ?? 0);
-                $y = (float) ($box['y'] ?? 0);
-                $boxWidth = (float) ($box['width'] ?? 0);
-                $boxHeight = (float) ($box['height'] ?? 0);
-
-                if ($boxWidth <= 0 || $boxHeight <= 0 || $x < 0 || $y < 0 || $x + $boxWidth > $width || $y + $boxHeight > $height) {
-                    $valid = false;
-                    break;
-                }
-
-                $covered += $boxWidth * $boxHeight;
             }
 
-            if (! $valid || $covered < ($width * $height * $minimumFraction)) {
+            $covered = (new RedactionCoverage)->area($redactions[$index], $width, $height);
+            if ($covered <= 0 || $covered < ($width * $height * $minimumFraction)) {
                 $validator->errors()->add("redactions.{$index}", __('Area sensor harus berada di dalam foto dan menutup minimal :percent% area.', [
                     'percent' => (int) round($minimumFraction * 100),
                 ]));
